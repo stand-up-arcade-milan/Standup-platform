@@ -1,6 +1,6 @@
 # Verifica biglietti e accessi
 
-**Utenti:** staff autorizzato; lettori/simulatori ai varchi · **Client:** dispositivo o interfaccia operativa da definire · **Priorità:** RF-20/RF-21.
+**Utenti:** staff autorizzato; lettori/simulatori ai varchi · **Client:** React (`/accessi`) e dispositivi · **Priorità:** RF-20/RF-21.
 
 ## Contenuto e azioni
 
