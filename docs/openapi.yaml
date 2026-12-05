@@ -871,6 +871,7 @@ paths:
       operationId: createAccesso
       security:
         - deviceBearer: []
+        - internalBearer: []
       requestBody:
         required: true
         content:
@@ -1754,6 +1755,21 @@ components:
         affollamento:
           type: array
           items: { $ref: '#/components/schemas/KpiObservation' }
+        caloreStand:
+          type: array
+          description: Aggregati direzionali di scansioni per m²; null indica assenza di fonte o superficie.
+          items:
+            type: object
+            required: [codiceStand, padiglione, fonti, flagQualita]
+            properties:
+              codiceStand: { type: string }
+              padiglione: { type: string }
+              superficieMq: { type: number, nullable: true }
+              scansioni: { type: integer, nullable: true }
+              scansioniPerMq: { type: number, nullable: true }
+              aggiornatoIl: { type: string, format: date-time, nullable: true }
+              fonti: { type: array, items: { type: string } }
+              flagQualita: { type: array, items: { type: string } }
     EspositorePage:
       type: object
       required: [items, page]
