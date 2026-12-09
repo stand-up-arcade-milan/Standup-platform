@@ -1,0 +1,6536 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "ARCADE Milano",
+    "description": "Connettore della piattaforma Stand Up per ARCADE Milano: commerciale, scansioni, varchi, turni e KPI.",
+    "version": "0.1.0"
+  },
+  "host": "localhost:8080",
+  "basePath": "/api/v1",
+  "schemes": [
+    "http"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "GetSystemHealth",
+        "summary": "Verifica che l'API di base sia raggiungibile",
+        "description": "Verifica che l'API di base sia raggiungibile",
+        "tags": [
+          "Sistema"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Il servizio API è attivo",
+            "schema": {
+              "$ref": "#/definitions/ApiHealth"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/edizioni": {
+      "get": {
+        "operationId": "ListEdizioni",
+        "summary": "Elenca le edizioni disponibili",
+        "description": "Elenca le edizioni disponibili",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "attiva",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Edizioni trovate",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Edizione"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/padiglioni": {
+      "get": {
+        "operationId": "ListPadiglioni",
+        "summary": "Elenca padiglioni e capienze per edizione",
+        "description": "Elenca padiglioni e capienze per edizione",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Padiglioni e varchi",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Padiglione"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/stand": {
+      "get": {
+        "operationId": "ListStand",
+        "summary": "Elenca stand, disponibilità e dati della planimetria",
+        "description": "Elenca stand, disponibilità e dati della planimetria",
+        "tags": [
+          "Pubblico",
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "padiglione",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "stato",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "LIBERO",
+              "ASSEGNATO",
+              "NON_DISPONIBILE"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stand filtrati in base al ruolo",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Stand"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/listino": {
+      "get": {
+        "operationId": "ListListino",
+        "summary": "Elenca listino, unità e disponibilità per edizione",
+        "description": "Elenca listino, unità e disponibilità per edizione",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Voci del listino dell'edizione",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/ListinoVoce"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/mappa": {
+      "get": {
+        "operationId": "GetMappa",
+        "summary": "Restituisce stand, varchi e indicatori aggregati per la mappa",
+        "description": "includiAffollamento=true richiede un bearer DIREZIONE o AMMINISTRATORE; la mappa pubblica non espone indicatori di affollamento.",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "includiAffollamento",
+            "in": "query",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dati cartografici senza percorsi personali",
+            "schema": {
+              "$ref": "#/definitions/Mappa"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori": {
+      "get": {
+        "operationId": "ListEspositori",
+        "summary": "Cerca e filtra espositori visibili nel portale",
+        "description": "Cerca e filtra espositori visibili nel portale",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Ricerca per ragione sociale o nome pubblico",
+            "type": "string",
+            "maxLength": 120
+          },
+          {
+            "name": "categorie",
+            "in": "query",
+            "required": false,
+            "description": "Una o più categorie; ripetere il parametro per applicare più filtri.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "collectionFormat": "multi"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pagina di espositori",
+            "schema": {
+              "$ref": "#/definitions/EspositorePage"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori/categorie": {
+      "get": {
+        "operationId": "ListCategorieEspositori",
+        "summary": "Elenca categorie pubbliche e conteggi degli espositori",
+        "description": "Elenca categorie pubbliche e conteggi degli espositori",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categorie con conteggi aggiornati",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/CategoriaEspositore"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori/{id}": {
+      "get": {
+        "operationId": "GetEspositorePubblico",
+        "summary": "Restituisce la scheda pubblica di un espositore",
+        "description": "Restituisce la scheda pubblica di un espositore",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scheda pubblica",
+            "schema": {
+              "$ref": "#/definitions/EspositorePubblico"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori/me": {
+      "get": {
+        "operationId": "GetMioEspositore",
+        "summary": "Restituisce il profilo collegato all'account espositore",
+        "description": "Restituisce il profilo collegato all'account espositore",
+        "tags": [
+          "Espositore"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Profilo dell'organizzazione autenticata",
+            "schema": {
+              "$ref": "#/definitions/ProfiloEspositore"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori/me/contratto": {
+      "get": {
+        "operationId": "GetMioContratto",
+        "summary": "Restituisce contratto, stato pratica e documenti dell'espositore",
+        "description": "Restituisce contratto, stato pratica e documenti dell'espositore",
+        "tags": [
+          "Espositore"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contratto dell'organizzazione autenticata",
+            "schema": {
+              "$ref": "#/definitions/ContrattoEspositore"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori/me/contatti": {
+      "get": {
+        "operationId": "ListMieiContatti",
+        "summary": "Elenca i soli lead adulti con entrambi i consensi e idonei secondo le regole MQL",
+        "description": "Elenca i soli lead adulti con entrambi i consensi e idonei secondo le regole MQL",
+        "tags": [
+          "Espositore"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Risposta minimizzata: email solo per lead condivisi e qualificati; fascia d'età e provincia non vengono restituite.",
+            "schema": {
+              "$ref": "#/definitions/ContattoPage"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/espositori/me/presenze-peso": {
+      "get": {
+        "operationId": "GetMiePresenzePeso",
+        "summary": "Restituisce la stima delle presenze dal peso per gli espositori PREMIUM",
+        "description": "Restituisce la stima delle presenze dal peso per gli espositori PREMIUM",
+        "tags": [
+          "Espositore",
+          "KPI"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "dal",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "al",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stime con fonte, letture e margine dichiarato",
+            "schema": {
+              "$ref": "#/definitions/SeriePresenzePeso"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Account non PREMIUM o non autorizzato allo stand",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/richieste/espositore": {
+      "post": {
+        "operationId": "CreateRichiestaEspositore",
+        "summary": "Invia una richiesta di stand e crea una pratica in BOZZA",
+        "description": "Invia una richiesta di stand e crea una pratica in BOZZA",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RichiestaEspositore"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Richiesta registrata",
+            "schema": {
+              "$ref": "#/definitions/RichiestaAccettata"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/richieste/visitatore": {
+      "post": {
+        "operationId": "CreateRichiestaVisitatore",
+        "summary": "Registra una richiesta di aggiornamenti per il visitatore",
+        "description": "Registra una richiesta di aggiornamenti per il visitatore",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RichiestaVisitatore"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Richiesta registrata anche senza consenso marketing",
+            "schema": {
+              "$ref": "#/definitions/RichiestaAccettata"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/visitatori/registrazioni": {
+      "post": {
+        "operationId": "CreateRegistrazioneVisitatore",
+        "summary": "Registra i dati minimi e i consensi separati del visitatore",
+        "description": "La registrazione non vende né emette il biglietto. La profilazione richiede fascia adulta e consenso marketing.",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RegistrazioneVisitatore"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Registrazione creata; il biglietto resta a carico della biglietteria esterna",
+            "schema": {
+              "$ref": "#/definitions/RegistrazioneCreata"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/visitatori/registrazioni/{id}/consensi": {
+      "patch": {
+        "operationId": "UpdateConsensiVisitatore",
+        "summary": "Revoca o aggiorna i consensi del visitatore",
+        "description": "Revoca o aggiorna i consensi del visitatore",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AggiornamentoConsensi"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consensi aggiornati",
+            "schema": {
+              "$ref": "#/definitions/Consensi"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "Login",
+        "summary": "Autentica con email e password un account espositore, direzione o interno (staff",
+        "description": "Autentica con email e password un account espositore, direzione o interno (staff, commerciale, amministrazione)",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LoginRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token JWT a scadenza breve",
+            "schema": {
+              "$ref": "#/definitions/TokenResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "429": {
+            "description": "Troppi tentativi di accesso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/auth/google": {
+      "post": {
+        "operationId": "LoginConGoogle",
+        "summary": "Accede con un account Google gia collegato a un espositore",
+        "description": "Il client invia solo l'ID token ricevuto da Google. Il server ne verifica la firma\ncontro le chiavi pubbliche del fornitore e ricava da li identificativo stabile ed email:\nnon accetta email o subject dal corpo della richiesta. L'account deve gia esistere,\ncreato dall'invito; questo percorso non registra nuovi espositori.",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AccessoConFornitore"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token JWT a scadenza breve",
+            "schema": {
+              "$ref": "#/definitions/TokenResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "503": {
+            "description": "Il fornitore di identita non e configurato su questo ambiente",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/auth/microsoft": {
+      "post": {
+        "operationId": "LoginConMicrosoft",
+        "summary": "Accede con un account Microsoft gia collegato a un espositore",
+        "description": "Come /auth/google, con le chiavi pubbliche di Microsoft. Vale per gli account\naziendali Entra ID oltre che per quelli personali.",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AccessoConFornitore"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token JWT a scadenza breve",
+            "schema": {
+              "$ref": "#/definitions/TokenResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "503": {
+            "description": "Il fornitore di identita non e configurato su questo ambiente",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/auth/invito/accetta": {
+      "post": {
+        "operationId": "AcceptInvitoEspositore",
+        "summary": "Accetta un invito monouso e imposta la password dell'espositore",
+        "description": "Accetta un invito monouso e imposta la password dell'espositore",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AccettazioneInvito"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Account attivato",
+            "schema": {
+              "$ref": "#/definitions/TokenResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/auth/password/recupero": {
+      "post": {
+        "operationId": "RequestPasswordRecovery",
+        "summary": "Richiede il recupero password senza rivelare se l'email esiste",
+        "description": "Richiede il recupero password senza rivelare se l'email esiste",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "email"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string",
+                  "format": "email"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Richiesta presa in carico con messaggio generico",
+            "schema": {
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "Se l'account esiste, riceverai un link.",
+                  "description": "La consegna effettiva dipende dal provider email configurato."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/auth/password/reimposta": {
+      "post": {
+        "operationId": "ResetPassword",
+        "summary": "Imposta una nuova password usando il token monouso di recupero",
+        "description": "Il token scaduto o già usato restituisce un conflitto; la risposta non rivela dati dell'account.",
+        "tags": [
+          "Autenticazione"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReimpostazionePassword"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Password aggiornata; l'utente torna alla schermata di accesso"
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/richieste": {
+      "get": {
+        "operationId": "ListRichiesteCommerciali",
+        "summary": "Elenca le richieste in attesa di gestione",
+        "description": "Elenca le richieste in attesa di gestione",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "stato",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "NUOVA",
+              "IN_LAVORAZIONE",
+              "CHIUSA"
+            ]
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Richieste accessibili al commerciale",
+            "schema": {
+              "$ref": "#/definitions/RichiestaPage"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche": {
+      "get": {
+        "operationId": "ListPratiche",
+        "summary": "Cerca pratiche commerciali",
+        "description": "Cerca pratiche commerciali",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "stato",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "BOZZA",
+              "INVIATA",
+              "FIRMATA",
+              "ACCONTO_RICEVUTO"
+            ]
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pratiche nel perimetro del ruolo",
+            "schema": {
+              "$ref": "#/definitions/PraticaPage"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreatePratica",
+        "summary": "Crea una pratica in BOZZA",
+        "description": "Crea una pratica in BOZZA",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NuovaPratica"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Pratica creata con prezzo calcolato dal listino",
+            "schema": {
+              "$ref": "#/definitions/Pratica"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche/{id}": {
+      "get": {
+        "operationId": "GetPratica",
+        "summary": "Restituisce una pratica",
+        "description": "Restituisce una pratica",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dettaglio pratica",
+            "schema": {
+              "$ref": "#/definitions/Pratica"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "UpdatePratica",
+        "summary": "Aggiorna campi modificabili di una pratica ancora in BOZZA",
+        "description": "Aggiorna campi modificabili di una pratica ancora in BOZZA",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AggiornamentoPratica"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pratica aggiornata",
+            "schema": {
+              "$ref": "#/definitions/Pratica"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche/{id}/stato": {
+      "patch": {
+        "operationId": "UpdateStatoPratica",
+        "summary": "Avanza una pratica nello stato successivo",
+        "description": "Transizioni valide in ordine: BOZZA, INVIATA, FIRMATA, ACCONTO_RICEVUTO. L'assegnazione dello stand alla firma è atomica.",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "stato"
+              ],
+              "properties": {
+                "stato": {
+                  "$ref": "#/definitions/StatoPratica"
+                },
+                "nota": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stato aggiornato",
+            "schema": {
+              "$ref": "#/definitions/Pratica"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche/{id}/offerta": {
+      "post": {
+        "operationId": "GenerateOfferta",
+        "summary": "Genera l'offerta e avvia il flusso di approvazione dello sconto",
+        "description": "Genera l'offerta e avvia il flusso di approvazione dello sconto",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "scontoPercentuale"
+              ],
+              "properties": {
+                "scontoPercentuale": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "note": {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Offerta generata o inviata per approvazione se lo sconto supera la soglia",
+            "schema": {
+              "$ref": "#/definitions/DocumentoPratica"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche/{id}/documenti": {
+      "get": {
+        "operationId": "ListDocumentiPratica",
+        "summary": "Elenca i documenti della pratica",
+        "description": "Elenca i documenti della pratica",
+        "tags": [
+          "Commerciale",
+          "Espositore"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadati dei documenti archiviati; i PDF generati si scaricano dalla rotta dedicata.",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/DocumentoPratica"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche/{id}/documenti/{idDocumento}/download": {
+      "get": {
+        "operationId": "DownloadDocumentoPratica",
+        "summary": "Scarica un documento commerciale archiviato",
+        "description": "Il server verifica ruolo e titolarita della pratica e invia il PDF come allegato privato senza cache.",
+        "tags": [
+          "Commerciale",
+          "Espositore"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "idDocumento",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF generato e archiviato nel sistema",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        },
+        "produces": [
+          "application/pdf",
+          "application/json"
+        ]
+      }
+    },
+    "/pratiche/{id}/acconti": {
+      "post": {
+        "operationId": "AddAcconto",
+        "summary": "Registra un acconto ricevuto senza incassare pagamenti online",
+        "description": "Registra un acconto ricevuto senza incassare pagamenti online",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "importoEur",
+                "ricevutoIl"
+              ],
+              "properties": {
+                "importoEur": {
+                  "type": "number",
+                  "minimum": 0.01
+                },
+                "ricevutoIl": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "riferimento": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Acconto registrato",
+            "schema": {
+              "$ref": "#/definitions/Acconto"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pratiche/{id}/rinnovo": {
+      "post": {
+        "operationId": "CreateRinnovo",
+        "summary": "Crea una proposta di rinnovo dall'edizione precedente",
+        "description": "Crea una proposta di rinnovo dall'edizione precedente",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Pratica di rinnovo creata con stand e servizi precompilati",
+            "schema": {
+              "$ref": "#/definitions/Pratica"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/accessi": {
+      "post": {
+        "operationId": "CreateAccesso",
+        "summary": "Registra una lettura al varco e restituisce l'esito",
+        "description": "Registra una lettura al varco e restituisce l'esito",
+        "tags": [
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NuovoAccesso"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stesso eventId già ricevuto con lo stesso contenuto; viene restituito l’esito conservato",
+            "schema": {
+              "$ref": "#/definitions/EsitoAccesso"
+            }
+          },
+          "201": {
+            "description": "Lettura registrata; un biglietto rifiutato è comunque un evento valido",
+            "schema": {
+              "$ref": "#/definitions/EsitoAccesso"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/scansioni": {
+      "post": {
+        "operationId": "CreateScansione",
+        "summary": "Registra una scansione allo stand senza mostrare dati del visitatore",
+        "description": "Registra una scansione allo stand senza mostrare dati del visitatore",
+        "tags": [
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NuovaScansione"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Scansione registrata",
+            "schema": {
+              "$ref": "#/definitions/EsitoScansione"
+            }
+          },
+          "200": {
+            "description": "Scansione duplicata riconosciuta e non conteggiata una seconda volta",
+            "schema": {
+              "$ref": "#/definitions/EsitoScansione"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/pedane/conteggi": {
+      "post": {
+        "operationId": "CreateConteggioPedana",
+        "summary": "Riceve il conteggio al minuto di entrate e uscite di una pedana",
+        "description": "Riceve il conteggio al minuto di entrate e uscite di una pedana",
+        "tags": [
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ConteggioPedana"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stesso eventId e stesso payload già ricevuti; viene restituita la conferma senza duplicare la rilevazione",
+            "schema": {
+              "$ref": "#/definitions/Acquisizione"
+            }
+          },
+          "201": {
+            "description": "Conteggio acquisito, inclusi i minuti con conteggio zero",
+            "schema": {
+              "$ref": "#/definitions/Acquisizione"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/sensori-ai/conteggi": {
+      "post": {
+        "operationId": "CreateConteggioSensoreAi",
+        "summary": "Riceve il conteggio al minuto del sensore AI senza immagini o identificativi",
+        "description": "Riceve il conteggio al minuto del sensore AI senza immagini o identificativi",
+        "tags": [
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ConteggioSensoreAi"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stesso eventId e stesso payload già ricevuti; viene restituita la conferma senza duplicare la rilevazione",
+            "schema": {
+              "$ref": "#/definitions/Acquisizione"
+            }
+          },
+          "201": {
+            "description": "Conteggio acquisito",
+            "schema": {
+              "$ref": "#/definitions/Acquisizione"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/rilevazioni/peso": {
+      "post": {
+        "operationId": "CreateRilevazionePeso",
+        "summary": "Riceve una lettura del peso simulata o da sensore",
+        "description": "Riceve una lettura del peso simulata o da sensore",
+        "tags": [
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/RilevazionePeso"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stesso eventId e stesso payload già ricevuti; viene restituita la conferma senza duplicare la rilevazione",
+            "schema": {
+              "$ref": "#/definitions/Acquisizione"
+            }
+          },
+          "201": {
+            "description": "Lettura acquisita",
+            "schema": {
+              "$ref": "#/definitions/Acquisizione"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/lead-magnet": {
+      "get": {
+        "operationId": "ListLeadMagnet",
+        "summary": "Elenca i lead magnet attivi globali o associati allo stand",
+        "description": "La risposta non include identificativi dell'espositore; stand filtra le offerte globali e quelle pubblicate per lo stand indicato.",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "stand",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lead magnet pubblicabili",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/LeadMagnetPubblico"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateLeadMagnet",
+        "summary": "Crea un lead magnet per ARCADE Milano o per un espositore",
+        "description": "Crea un lead magnet per ARCADE Milano o per un espositore",
+        "tags": [
+          "Commerciale"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NuovoLeadMagnet"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Lead magnet creato",
+            "schema": {
+              "$ref": "#/definitions/LeadMagnet"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/kpi/direzione": {
+      "get": {
+        "operationId": "GetKpiDirezione",
+        "summary": "Restituisce il cruscotto direzionale calcolato da BAD",
+        "description": "Restituisce il cruscotto direzionale calcolato da BAD",
+        "tags": [
+          "KPI"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "dal",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "name": "al",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date"
+          },
+          {
+            "name": "fonte",
+            "in": "query",
+            "required": false,
+            "description": "Filtra le osservazioni KPI per una delle fonti dichiarate in KpiObservation.fonte.",
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Indicatori con formula, fonte, aggiornamento e qualità",
+            "schema": {
+              "$ref": "#/definitions/KpiResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/kpi/affluenza": {
+      "get": {
+        "operationId": "GetKpiAffluenza",
+        "summary": "Restituisce andamento degli accessi, presenze e saturazione",
+        "description": "Restituisce andamento degli accessi, presenze e saturazione",
+        "tags": [
+          "KPI",
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "padiglione",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dal",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "al",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "fonte",
+            "in": "query",
+            "required": false,
+            "description": "Filtra le osservazioni KPI per una delle fonti dichiarate in KpiObservation.fonte.",
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Serie temporale aggregate per padiglione e varco",
+            "schema": {
+              "$ref": "#/definitions/KpiResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/kpi/stand/{codice}": {
+      "get": {
+        "operationId": "GetKpiStand",
+        "summary": "Restituisce visite, contatti e conversione di uno stand",
+        "description": "Restituisce visite, contatti e conversione di uno stand",
+        "tags": [
+          "KPI"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "codice",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "dal",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "al",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "fonte",
+            "in": "query",
+            "required": false,
+            "description": "Filtra le osservazioni KPI per una delle fonti dichiarate in KpiObservation.fonte.",
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "KPI dello stand; l'espositore vede solo il proprio stand",
+            "schema": {
+              "$ref": "#/definitions/KpiResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/kpi/espositori/{id}": {
+      "get": {
+        "operationId": "GetKpiEspositore",
+        "summary": "Restituisce i KPI di un espositore",
+        "description": "Restituisce i KPI di un espositore",
+        "tags": [
+          "KPI",
+          "Espositore"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "dal",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "al",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "fonte",
+            "in": "query",
+            "required": false,
+            "description": "Filtra le osservazioni KPI per una delle fonti dichiarate in KpiObservation.fonte.",
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Un espositore autenticato può leggere solo il proprio riepilogo",
+            "schema": {
+              "$ref": "#/definitions/KpiResponse"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/kpi/lead-magnet": {
+      "get": {
+        "operationId": "GetKpiLeadMagnet",
+        "summary": "Restituisce la resa aggregata dei lead magnet",
+        "description": "Restituisce la resa aggregata dei lead magnet",
+        "tags": [
+          "KPI"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "dal",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "al",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "fonte",
+            "in": "query",
+            "required": false,
+            "description": "Filtra le osservazioni KPI per una delle fonti dichiarate in KpiObservation.fonte.",
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MQL per lead magnet, senza righe personali",
+            "schema": {
+              "$ref": "#/definitions/KpiResponse"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/avvisi": {
+      "get": {
+        "operationId": "ListAvvisi",
+        "summary": "Elenca avvisi pubblici o visibili al ruolo autenticato",
+        "description": "Elenca avvisi pubblici o visibili al ruolo autenticato",
+        "tags": [
+          "Pubblico"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "pubblico",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "VISITATORI",
+              "ESPOSITORI",
+              "STAFF"
+            ]
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Solo avvisi compatibili con ruolo e pubblico richiesto",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Avviso"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "CreateAvviso",
+        "summary": "Crea un avviso di servizio",
+        "description": "Crea un avviso di servizio",
+        "tags": [
+          "Amministrazione"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/NuovoAvviso"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Avviso creato",
+            "schema": {
+              "$ref": "#/definitions/Avviso"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/avvisi/{id}": {
+      "patch": {
+        "operationId": "UpdateAvviso",
+        "summary": "Modifica o disattiva un avviso",
+        "description": "Modifica o disattiva un avviso",
+        "tags": [
+          "Amministrazione"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AggiornamentoAvviso"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avviso aggiornato",
+            "schema": {
+              "$ref": "#/definitions/Avviso"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/turni": {
+      "get": {
+        "operationId": "ListTurni",
+        "summary": "Elenca i turni del personale con la copertura per varco o padiglione",
+        "description": "Elenca i turni del personale con la copertura per varco o padiglione",
+        "tags": [
+          "Operativita"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "anno",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Turni ordinati per inizio, con persone previste, assegnate e mancanti",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/Turno"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/admin/audit": {
+      "get": {
+        "operationId": "ListAuditEvents",
+        "summary": "Consulta il registro pseudonimizzato degli accessi sensibili e delle azioni ammi",
+        "description": "Consulta il registro pseudonimizzato degli accessi sensibili e delle azioni amministrative",
+        "tags": [
+          "Amministrazione"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eventi senza contenuti, email, indirizzi IP o token",
+            "schema": {
+              "$ref": "#/definitions/AuditEventPage"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/admin/edizioni/{anno}": {
+      "put": {
+        "operationId": "PutEdizione",
+        "summary": "Crea o aggiorna date, sede e stato di un'edizione",
+        "description": "Crea o aggiorna date, sede e stato di un'edizione",
+        "tags": [
+          "Amministrazione"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "anno",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/Edizione"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Edizione aggiornata",
+            "schema": {
+              "$ref": "#/definitions/Edizione"
+            }
+          },
+          "201": {
+            "description": "Edizione creata",
+            "schema": {
+              "$ref": "#/definitions/Edizione"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/admin/edizioni/{anno}/parametri": {
+      "patch": {
+        "operationId": "UpdateParametriEdizione",
+        "summary": "Aggiorna parametri di stima e soglie per l'edizione",
+        "description": "Aggiorna parametri di stima e soglie per l'edizione",
+        "tags": [
+          "Amministrazione"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "anno",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ParametriEdizione"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parametri aggiornati",
+            "schema": {
+              "$ref": "#/definitions/ParametriEdizione"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata o non visibile al chiamante",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/bi/dati/vendite": {
+      "get": {
+        "operationId": "ExportVenditePerBad",
+        "summary": "Esporta a BAD i fatti di biglietteria necessari ai KPI",
+        "description": "Restituisce record pseudonimizzati e dati di vendita; non restituisce nome, email o QR in chiaro.",
+        "tags": [
+          "Integrazione BID-BAD"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fatti di vendita paginati",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/FactPage"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/FattoVendita"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/bi/dati/accessi": {
+      "get": {
+        "operationId": "ExportAccessiPerBad",
+        "summary": "Esporta a BAD i fatti pseudonimizzati degli accessi",
+        "description": "Esporta a BAD i fatti pseudonimizzati degli accessi",
+        "tags": [
+          "Integrazione BID-BAD"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fatti di accesso paginati, con ticket_ref non reversibile via API",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/FactPage"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/FattoAccesso"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/bi/dati/stand": {
+      "get": {
+        "operationId": "ExportFattiStandPerBad",
+        "summary": "Esporta a BAD visite e conteggi aggregati per stand e ora",
+        "description": "Non espone record individuali dei visitatori né email.",
+        "tags": [
+          "Integrazione BID-BAD"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conteggi aggregati per stand e fascia oraria",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/FactPage"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/FattoStand"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/bi/dati/commerciale": {
+      "get": {
+        "operationId": "ExportDatiCommercialiPerBad",
+        "summary": "Esporta a BAD importi e superfici utili ai KPI commerciali",
+        "description": "Non include ragione sociale, email referente o partita IVA. I dati 2026 non vanno presentati come risultati storici 2024-2025.",
+        "tags": [
+          "Integrazione BID-BAD"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 500
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fatti commerciali paginati",
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/definitions/FactPage"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/FattoCommerciale"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/bi/dati/qualita": {
+      "get": {
+        "operationId": "ExportQualitaPerBad",
+        "summary": "Esporta conteggi di anomalie e qualità per fonte",
+        "description": "Esporta conteggi di anomalie e qualità per fonte",
+        "tags": [
+          "Integrazione BID-BAD"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conteggi aggregati dei flag senza righe originali",
+            "schema": {
+              "type": "object",
+              "required": [
+                "items"
+              ],
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/FattoQualita"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
+    "/integrazioni/bad/kpi/{batchId}": {
+      "put": {
+        "operationId": "PutKpiBad",
+        "summary": "Riceve da BAD un lotto idempotente di KPI calcolati",
+        "description": "BID valida dimensioni e metadati, conserva il lotto e rende i valori disponibili alle route GET /kpi/.... Nessun dato personale deve essere inviato.",
+        "tags": [
+          "Integrazione BID-BAD"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer seguito dal token restituito da Login",
+            "x-ms-summary": "Token"
+          },
+          {
+            "name": "batchId",
+            "in": "path",
+            "required": true,
+            "description": "UUID stabile per rendere ripetibile l'invio dello stesso lotto",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/LottoKpi"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lotto già ricevuto, nessuna duplicazione",
+            "schema": {
+              "$ref": "#/definitions/ConfermaLottoKpi"
+            }
+          },
+          "201": {
+            "description": "Lotto validato e salvato",
+            "schema": {
+              "$ref": "#/definitions/ConfermaLottoKpi"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "401": {
+            "description": "Autenticazione assente o non valida",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "403": {
+            "description": "Ruolo o ambito non autorizzato; include espositore BASE per la stima dal peso",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "409": {
+            "description": "Conflitto di stato, duplicato o stand già assegnato",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "ApiHealth": {
+      "type": "object",
+      "required": [
+        "service",
+        "status"
+      ],
+      "properties": {
+        "service": {
+          "type": "string",
+          "example": "standup-platform-api"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "UP"
+          ]
+        }
+      }
+    },
+    "Problem": {
+      "type": "object",
+      "required": [
+        "status",
+        "code",
+        "title",
+        "requestId"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer",
+          "enum": [
+            400,
+            401,
+            403,
+            404,
+            409,
+            429,
+            500
+          ]
+        },
+        "code": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "field",
+              "code",
+              "message"
+            ],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "Edizione": {
+      "type": "object",
+      "required": [
+        "anno",
+        "inizioFiera",
+        "fineFiera",
+        "stato"
+      ],
+      "properties": {
+        "anno": {
+          "type": "integer",
+          "minimum": 2024
+        },
+        "sede": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "inizioVendite": {
+          "type": "string",
+          "format": "date",
+          "x-nullable": true
+        },
+        "inizioFiera": {
+          "type": "string",
+          "format": "date"
+        },
+        "fineFiera": {
+          "type": "string",
+          "format": "date"
+        },
+        "stato": {
+          "type": "string",
+          "enum": [
+            "PIANIFICATA",
+            "ATTIVA",
+            "CONCLUSA"
+          ]
+        }
+      }
+    },
+    "Padiglione": {
+      "type": "object",
+      "required": [
+        "codice",
+        "capienza",
+        "superficieMq",
+        "varchi"
+      ],
+      "properties": {
+        "codice": {
+          "type": "string"
+        },
+        "nome": {
+          "type": "string"
+        },
+        "capienza": {
+          "type": "integer",
+          "minimum": 1,
+          "x-nullable": true
+        },
+        "superficieMq": {
+          "type": "number",
+          "minimum": 0
+        },
+        "varchi": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Stand": {
+      "type": "object",
+      "required": [
+        "codice",
+        "padiglione",
+        "superficieMq",
+        "stato"
+      ],
+      "properties": {
+        "codice": {
+          "type": "string"
+        },
+        "padiglione": {
+          "type": "string"
+        },
+        "superficieMq": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fila": {
+          "type": "integer",
+          "minimum": 1,
+          "x-nullable": true
+        },
+        "colonna": {
+          "type": "integer",
+          "minimum": 1,
+          "x-nullable": true
+        },
+        "stato": {
+          "type": "string",
+          "enum": [
+            "LIBERO",
+            "ASSEGNATO",
+            "NON_DISPONIBILE"
+          ]
+        },
+        "prezzoListinoEur": {
+          "type": "number",
+          "minimum": 0,
+          "x-nullable": true
+        },
+        "posizioneMappa": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "ListinoVoce": {
+      "type": "object",
+      "required": [
+        "codiceVoce",
+        "descrizione",
+        "tipo",
+        "unita",
+        "prezzoEur"
+      ],
+      "properties": {
+        "codiceVoce": {
+          "type": "string"
+        },
+        "descrizione": {
+          "type": "string"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "STAND",
+            "PACCHETTO",
+            "SERVIZIO"
+          ]
+        },
+        "unita": {
+          "type": "string",
+          "enum": [
+            "MQ",
+            "FORFAIT",
+            "PERCENTUALE",
+            "PERCENTUALE_MQ"
+          ]
+        },
+        "prezzoEur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "disponibilita": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "nota": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "Mappa": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "padiglioni"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "padiglioni": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "padiglione",
+              "stands",
+              "varchi"
+            ],
+            "properties": {
+              "padiglione": {
+                "$ref": "#/definitions/Padiglione"
+              },
+              "stands": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Stand"
+                }
+              },
+              "varchi": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "affollamento": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KpiObservation"
+          }
+        },
+        "caloreStand": {
+          "type": "array",
+          "description": "Aggregati direzionali di scansioni per m²; null indica assenza di fonte o superficie.",
+          "items": {
+            "type": "object",
+            "required": [
+              "codiceStand",
+              "padiglione",
+              "fonti",
+              "flagQualita"
+            ],
+            "properties": {
+              "codiceStand": {
+                "type": "string"
+              },
+              "padiglione": {
+                "type": "string"
+              },
+              "superficieMq": {
+                "type": "number",
+                "x-nullable": true
+              },
+              "scansioni": {
+                "type": "integer",
+                "x-nullable": true
+              },
+              "scansioniPerMq": {
+                "type": "number",
+                "x-nullable": true
+              },
+              "aggiornatoIl": {
+                "type": "string",
+                "format": "date-time",
+                "x-nullable": true
+              },
+              "fonti": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "flagQualita": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "EspositorePage": {
+      "type": "object",
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EspositorePubblico"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/PageInfo"
+        }
+      }
+    },
+    "EspositorePubblico": {
+      "type": "object",
+      "required": [
+        "id",
+        "nomePubblico",
+        "categorie"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "nomePubblico": {
+          "type": "string"
+        },
+        "descrizione": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "logoUrl": {
+          "type": "string",
+          "format": "uri",
+          "x-nullable": true
+        },
+        "categorie": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stand": {
+          "$ref": "#/definitions/Stand"
+        },
+        "sitoWeb": {
+          "type": "string",
+          "format": "uri",
+          "x-nullable": true
+        },
+        "inEvidenza": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "ProfiloEspositore": {
+      "type": "object",
+      "required": [
+        "id",
+        "ragioneSociale",
+        "edizione"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ragioneSociale": {
+          "type": "string"
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "stand": {
+          "$ref": "#/definitions/Stand"
+        },
+        "pacchetto": {
+          "$ref": "#/definitions/Pacchetto"
+        }
+      }
+    },
+    "CategoriaEspositore": {
+      "type": "object",
+      "required": [
+        "codice",
+        "nome",
+        "conteggio"
+      ],
+      "properties": {
+        "codice": {
+          "type": "string"
+        },
+        "nome": {
+          "type": "string"
+        },
+        "conteggio": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "PageInfo": {
+      "type": "object",
+      "required": [
+        "limit"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "nextCursor": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "RichiestaEspositore": {
+      "type": "object",
+      "required": [
+        "azienda",
+        "referente",
+        "email",
+        "categoria",
+        "metriQuadriDesiderati",
+        "consensoPrivacy"
+      ],
+      "properties": {
+        "azienda": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "referente": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "categoria": {
+          "type": "string"
+        },
+        "metriQuadriDesiderati": {
+          "type": "number",
+          "minimum": 0.01
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "consensoPrivacy": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        }
+      }
+    },
+    "RichiestaVisitatore": {
+      "type": "object",
+      "required": [
+        "email"
+      ],
+      "properties": {
+        "nome": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "consensoMarketing": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "RichiestaAccettata": {
+      "type": "object",
+      "required": [
+        "id",
+        "stato",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "stato": {
+          "type": "string",
+          "enum": [
+            "NUOVA",
+            "BOZZA"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "RegistrazioneVisitatore": {
+      "type": "object",
+      "required": [
+        "email",
+        "consensoMarketing",
+        "consensoEspositori"
+      ],
+      "properties": {
+        "nome": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "provincia": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "fasciaEta": {
+          "type": "string",
+          "enum": [
+            "18-24",
+            "25-34",
+            "35-44",
+            "45+",
+            "NON_DICHIARATO"
+          ],
+          "default": "NON_DICHIARATO"
+        },
+        "interessi": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "BETA_TEST",
+              "NEWSLETTER",
+              "EVENTO",
+              "PRODOTTO",
+              "LAVORO_STAGE"
+            ]
+          }
+        },
+        "consensoMarketing": {
+          "type": "boolean",
+          "default": false
+        },
+        "consensoEspositori": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "RegistrazioneCreata": {
+      "type": "object",
+      "required": [
+        "id",
+        "profilabile",
+        "consensiAggiornatiIl"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "profilabile": {
+          "type": "boolean",
+          "description": "False se manca consenso marketing o fascia adulta."
+        },
+        "consensiAggiornatiIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tokenRevoca": {
+          "type": "string",
+          "description": "Token monouso/rotante per modificare i consensi; non è un token di accesso."
+        }
+      }
+    },
+    "AggiornamentoConsensi": {
+      "type": "object",
+      "required": [
+        "tokenRevoca"
+      ],
+      "properties": {
+        "tokenRevoca": {
+          "type": "string"
+        },
+        "consensoMarketing": {
+          "type": "boolean"
+        },
+        "consensoEspositori": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Consensi": {
+      "type": "object",
+      "required": [
+        "consensoMarketing",
+        "consensoEspositori",
+        "aggiornatiIl",
+        "profilabile"
+      ],
+      "properties": {
+        "consensoMarketing": {
+          "type": "boolean"
+        },
+        "consensoEspositori": {
+          "type": "boolean"
+        },
+        "aggiornatiIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "profilabile": {
+          "type": "boolean"
+        }
+      }
+    },
+    "LoginRequest": {
+      "type": "object",
+      "required": [
+        "email",
+        "password"
+      ],
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "password": {
+          "type": "string",
+          "format": "password",
+          "minLength": 12
+        }
+      }
+    },
+    "AccessoConFornitore": {
+      "type": "object",
+      "required": [
+        "token"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "ID token in formato JWT emesso dal fornitore. Il server verifica firma, emittente,\ndestinatario e scadenza, e ricava da qui subject ed email: email e subject inviati\ndal client verrebbero ignorati, quindi non vanno inviati.\n"
+        }
+      }
+    },
+    "AccettazioneInvito": {
+      "type": "object",
+      "required": [
+        "token",
+        "password"
+      ],
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "format": "password",
+          "minLength": 12
+        }
+      }
+    },
+    "ReimpostazionePassword": {
+      "type": "object",
+      "required": [
+        "token",
+        "password"
+      ],
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Token monouso ricevuto nel link di recupero."
+        },
+        "password": {
+          "type": "string",
+          "format": "password",
+          "minLength": 12,
+          "description": "Nuova password scelta dall'espositore."
+        }
+      }
+    },
+    "TokenResponse": {
+      "type": "object",
+      "required": [
+        "accessToken",
+        "tokenType",
+        "expiresIn"
+      ],
+      "properties": {
+        "accessToken": {
+          "type": "string"
+        },
+        "tokenType": {
+          "type": "string",
+          "enum": [
+            "Bearer"
+          ]
+        },
+        "expiresIn": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "RichiestaPage": {
+      "type": "object",
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "tipo",
+              "stato",
+              "createdAt"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "ESPOSITORE",
+                  "VISITATORE"
+                ]
+              },
+              "stato": {
+                "type": "string",
+                "enum": [
+                  "NUOVA",
+                  "IN_LAVORAZIONE",
+                  "CHIUSA"
+                ]
+              },
+              "anno": {
+                "type": "integer",
+                "x-nullable": true
+              },
+              "azienda": {
+                "type": "string",
+                "x-nullable": true
+              },
+              "categoria": {
+                "type": "string",
+                "x-nullable": true
+              },
+              "metriQuadriDesiderati": {
+                "type": "number",
+                "x-nullable": true
+              },
+              "note": {
+                "type": "string",
+                "x-nullable": true,
+                "description": "Campo potenzialmente personale; visibile solo a commerciale e amministratore."
+              },
+              "consensoPrivacy": {
+                "type": "boolean"
+              },
+              "consensoMarketing": {
+                "type": "boolean"
+              },
+              "referente": {
+                "type": "string",
+                "x-nullable": true,
+                "description": "Dato personale; visibile solo a commerciale e amministratore."
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "x-nullable": true,
+                "description": "Dato personale; visibile solo a commerciale e amministratore."
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/PageInfo"
+        }
+      }
+    },
+    "AuditEventPage": {
+      "type": "object",
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "eventId",
+              "occurredAt",
+              "actorRole",
+              "action",
+              "resource"
+            ],
+            "properties": {
+              "eventId": {
+                "type": "integer",
+                "format": "int64"
+              },
+              "occurredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "actorRef": {
+                "type": "string",
+                "x-nullable": true,
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "HMAC pseudonimo non reversibile senza la chiave applicativa."
+              },
+              "actorRole": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PATCH",
+                  "PUT"
+                ]
+              },
+              "resource": {
+                "type": "string",
+                "description": "Rotta normalizzata senza identificativi record."
+              }
+            }
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/PageInfo"
+        }
+      }
+    },
+    "StatoPratica": {
+      "type": "string",
+      "enum": [
+        "BOZZA",
+        "INVIATA",
+        "FIRMATA",
+        "ACCONTO_RICEVUTO"
+      ]
+    },
+    "Pacchetto": {
+      "type": "string",
+      "enum": [
+        "BASE",
+        "PREMIUM"
+      ]
+    },
+    "NuovaPratica": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "idEspositore",
+        "codiceStand",
+        "pacchetto"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "idEspositore": {
+          "type": "string"
+        },
+        "codiceStand": {
+          "type": "string"
+        },
+        "pacchetto": {
+          "$ref": "#/definitions/Pacchetto"
+        },
+        "voci": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "codiceVoce",
+              "quantita"
+            ],
+            "properties": {
+              "codiceVoce": {
+                "type": "string"
+              },
+              "quantita": {
+                "type": "number",
+                "minimum": 0.001
+              }
+            }
+          }
+        },
+        "scontoPercentuale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 0
+        }
+      }
+    },
+    "AggiornamentoPratica": {
+      "type": "object",
+      "properties": {
+        "codiceStand": {
+          "type": "string"
+        },
+        "pacchetto": {
+          "$ref": "#/definitions/Pacchetto"
+        },
+        "scontoPercentuale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "voci": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "codiceVoce",
+              "quantita"
+            ],
+            "properties": {
+              "codiceVoce": {
+                "type": "string"
+              },
+              "quantita": {
+                "type": "number",
+                "minimum": 0.001
+              }
+            }
+          }
+        }
+      }
+    },
+    "Pratica": {
+      "type": "object",
+      "required": [
+        "id",
+        "edizione",
+        "idEspositore",
+        "stato",
+        "pacchetto",
+        "totaleEur",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "idEspositore": {
+          "type": "string"
+        },
+        "codiceStand": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "stato": {
+          "$ref": "#/definitions/StatoPratica"
+        },
+        "pacchetto": {
+          "$ref": "#/definitions/Pacchetto"
+        },
+        "totaleEur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scontoPercentuale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "approvazioneRichiesta": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "PraticaPage": {
+      "type": "object",
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Pratica"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/PageInfo"
+        }
+      }
+    },
+    "DocumentoPratica": {
+      "type": "object",
+      "required": [
+        "id",
+        "tipo",
+        "nome",
+        "creatoIl"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "OFFERTA",
+            "CONTRATTO",
+            "ALTRO"
+          ]
+        },
+        "nome": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "x-nullable": true,
+          "description": "Link esterno legacy; nullo per i PDF generati e archiviati dal servizio."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Rotta autenticata del PDF archiviato; null per documenti legacy con solo link esterno. I riepiloghi automatici non sono l'originale del contratto firmato."
+        },
+        "mimeType": {
+          "type": "string",
+          "x-nullable": true,
+          "example": "application/pdf"
+        },
+        "dimensioneByte": {
+          "type": "integer",
+          "format": "int64",
+          "x-nullable": true,
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "x-nullable": true,
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Impronta di integrita del file archiviato."
+        },
+        "creatoIl": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Acconto": {
+      "type": "object",
+      "required": [
+        "id",
+        "importoEur",
+        "ricevutoIl"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "importoEur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "ricevutoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "riferimento": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "ContrattoEspositore": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "stato",
+        "pacchetto"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "stato": {
+          "$ref": "#/definitions/StatoPratica"
+        },
+        "pacchetto": {
+          "$ref": "#/definitions/Pacchetto"
+        },
+        "codiceStand": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "totaleEur": {
+          "type": "number",
+          "x-nullable": true
+        },
+        "acconti": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Acconto"
+          }
+        },
+        "documenti": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/DocumentoPratica"
+          }
+        }
+      }
+    },
+    "ContattoPage": {
+      "type": "object",
+      "required": [
+        "items",
+        "page"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "edizione",
+              "codiceStand",
+              "raccoltoIl",
+              "interesse",
+              "email"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "edizione": {
+                "type": "integer"
+              },
+              "raccoltoIl": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "codiceStand": {
+                "type": "string"
+              },
+              "idLeadMagnet": {
+                "type": "integer",
+                "format": "int64",
+                "x-nullable": true
+              },
+              "email": {
+                "type": "string",
+                "format": "email",
+                "description": "Restituita solo dopo entrambi i consensi, la verifica di fascia adulta e l'idoneità MQL."
+              },
+              "interesse": {
+                "type": "string",
+                "enum": [
+                  "BETA_TEST",
+                  "NEWSLETTER",
+                  "EVENTO",
+                  "PRODOTTO",
+                  "LAVORO_STAGE"
+                ]
+              }
+            }
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/PageInfo"
+        }
+      }
+    },
+    "NuovoAccesso": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "edizione",
+        "varco",
+        "lettoIl",
+        "codiceBiglietto"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "varco": {
+          "type": "string"
+        },
+        "lettoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "codiceBiglietto": {
+          "type": "string",
+          "description": "Il QR è usato solo per la validazione; il server conserva l'identificativo evento del biglietto o un'impronta HMAC se non valido. Il valore originale non viene restituito."
+        }
+      }
+    },
+    "EsitoAccesso": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "esito",
+        "persone",
+        "lettoIl"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "esito": {
+          "type": "string",
+          "enum": [
+            "INGRESSO",
+            "INGRESSO_RIFIUTATO"
+          ]
+        },
+        "motivoRifiuto": {
+          "type": "string",
+          "enum": [
+            "BIGLIETTO_NON_VALIDO",
+            "GIA_USATO",
+            "GIORNO_NON_VALIDO"
+          ],
+          "x-nullable": true
+        },
+        "persone": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lettoIl": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "NuovaScansione": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "edizione",
+        "codiceStand",
+        "operatoreId",
+        "rilevataIl"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "codiceStand": {
+          "type": "string"
+        },
+        "operatoreId": {
+          "type": "string"
+        },
+        "rilevataIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ticketRef": {
+          "type": "string",
+          "description": "Codice QR usato per il controllo duplicati; il server conserva un'impronta HMAC e non restituisce il valore originale."
+        },
+        "idLeadMagnet": {
+          "type": "integer",
+          "format": "int64",
+          "x-nullable": true
+        },
+        "consensoEspositori": {
+          "type": "boolean",
+          "default": false,
+          "description": "Consenso separato alla condivisione con l'espositore."
+        },
+        "consensoMarketing": {
+          "type": "boolean",
+          "default": false,
+          "description": "Consenso distinto per l'uso marketing del lead."
+        },
+        "fasciaEta": {
+          "type": "string",
+          "enum": [
+            "18-24",
+            "25-34",
+            "35-44",
+            "45+"
+          ],
+          "description": "Fascia adulta autodichiarata; non inviare dati di minori. Necessaria per creare un lead."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Facoltativa; viene conservata solo con entrambi i consensi, fascia adulta e lead magnet attivo."
+        }
+      }
+    },
+    "EsitoScansione": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "accettata",
+        "duplicata",
+        "conteggioStand",
+        "leadAcquisito"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "accettata": {
+          "type": "boolean"
+        },
+        "duplicata": {
+          "type": "boolean"
+        },
+        "conteggioStand": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "leadAcquisito": {
+          "type": "boolean",
+          "description": "Vero soltanto se il record ha superato tutti i controlli di consenso e idoneità."
+        },
+        "messaggio": {
+          "type": "string"
+        }
+      }
+    },
+    "ConteggioPedana": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "edizione",
+        "padiglione",
+        "minuto",
+        "entrati",
+        "usciti",
+        "fonte"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "padiglione": {
+          "type": "string"
+        },
+        "minuto": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Deve essere allineato al minuto."
+        },
+        "entrati": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usciti": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fonte": {
+          "type": "string",
+          "enum": [
+            "SIMULATA",
+            "SENSORE"
+          ]
+        }
+      }
+    },
+    "ConteggioSensoreAi": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "edizione",
+        "codiceStand",
+        "minuto",
+        "nuovePersoneFermate",
+        "fonte"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "codiceStand": {
+          "type": "string"
+        },
+        "minuto": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "nuovePersoneFermate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fonte": {
+          "type": "string",
+          "enum": [
+            "SIMULATA",
+            "SENSORE"
+          ]
+        }
+      }
+    },
+    "RilevazionePeso": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "edizione",
+        "codiceStand",
+        "rilevatoIl",
+        "pesoLordoKg",
+        "taraKg",
+        "fonte"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "codiceStand": {
+          "type": "string"
+        },
+        "rilevatoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pesoLordoKg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "taraKg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "fonte": {
+          "type": "string",
+          "enum": [
+            "SIMULATA",
+            "SENSORE"
+          ]
+        }
+      }
+    },
+    "Acquisizione": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "acquisita",
+        "fonte"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "acquisita": {
+          "type": "boolean"
+        },
+        "fonte": {
+          "type": "string",
+          "enum": [
+            "SIMULATA",
+            "SENSORE"
+          ]
+        }
+      }
+    },
+    "LeadMagnet": {
+      "type": "object",
+      "required": [
+        "id",
+        "edizione",
+        "tipo",
+        "titolo",
+        "interesse",
+        "attivo"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "idEspositore": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Null per lead magnet ARCADE Milano."
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ACCESSO_BETA",
+            "CODICE_SCONTO",
+            "CONTENUTO_ESCLUSIVO",
+            "TORNEO",
+            "ESTRAZIONE",
+            "DEMO_PRIVATA"
+          ]
+        },
+        "titolo": {
+          "type": "string"
+        },
+        "interesse": {
+          "type": "string",
+          "enum": [
+            "BETA_TEST",
+            "NEWSLETTER",
+            "EVENTO",
+            "PRODOTTO",
+            "LAVORO_STAGE"
+          ]
+        },
+        "attivo": {
+          "type": "boolean"
+        }
+      }
+    },
+    "LeadMagnetPubblico": {
+      "type": "object",
+      "required": [
+        "id",
+        "edizione",
+        "tipo",
+        "titolo",
+        "interesse"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "stand": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Null per offerte globali; valorizzato per offerte dello stand."
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ACCESSO_BETA",
+            "CODICE_SCONTO",
+            "CONTENUTO_ESCLUSIVO",
+            "TORNEO",
+            "ESTRAZIONE",
+            "DEMO_PRIVATA"
+          ]
+        },
+        "titolo": {
+          "type": "string"
+        },
+        "interesse": {
+          "type": "string",
+          "enum": [
+            "BETA_TEST",
+            "NEWSLETTER",
+            "EVENTO",
+            "PRODOTTO",
+            "LAVORO_STAGE"
+          ]
+        }
+      }
+    },
+    "NuovoLeadMagnet": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "tipo",
+        "titolo",
+        "interesse"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "idEspositore": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ACCESSO_BETA",
+            "CODICE_SCONTO",
+            "CONTENUTO_ESCLUSIVO",
+            "TORNEO",
+            "ESTRAZIONE",
+            "DEMO_PRIVATA"
+          ]
+        },
+        "titolo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "interesse": {
+          "type": "string",
+          "enum": [
+            "BETA_TEST",
+            "NEWSLETTER",
+            "EVENTO",
+            "PRODOTTO",
+            "LAVORO_STAGE"
+          ]
+        },
+        "attivo": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "Avviso": {
+      "type": "object",
+      "required": [
+        "id",
+        "titolo",
+        "testo",
+        "pubblico",
+        "pubblicatoIl",
+        "attivo"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "titolo": {
+          "type": "string"
+        },
+        "testo": {
+          "type": "string"
+        },
+        "pubblico": {
+          "type": "string",
+          "enum": [
+            "VISITATORI",
+            "ESPOSITORI",
+            "STAFF"
+          ]
+        },
+        "pubblicatoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attivo": {
+          "type": "boolean"
+        }
+      }
+    },
+    "NuovoAvviso": {
+      "type": "object",
+      "required": [
+        "titolo",
+        "testo",
+        "pubblico"
+      ],
+      "properties": {
+        "titolo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "testo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "pubblico": {
+          "type": "string",
+          "enum": [
+            "VISITATORI",
+            "ESPOSITORI",
+            "STAFF"
+          ]
+        },
+        "pubblicatoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attivo": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "AggiornamentoAvviso": {
+      "type": "object",
+      "properties": {
+        "titolo": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "testo": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "pubblico": {
+          "type": "string",
+          "enum": [
+            "VISITATORI",
+            "ESPOSITORI",
+            "STAFF"
+          ]
+        },
+        "pubblicatoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attivo": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Turno": {
+      "type": "object",
+      "required": [
+        "idTurno",
+        "edizione",
+        "luogo",
+        "tipoLuogo",
+        "mansione",
+        "inizio",
+        "fine",
+        "personePreviste",
+        "personeAssegnate",
+        "personeMancanti"
+      ],
+      "properties": {
+        "idTurno": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "edizione": {
+          "type": "integer",
+          "minimum": 2024
+        },
+        "luogo": {
+          "type": "string"
+        },
+        "tipoLuogo": {
+          "type": "string",
+          "enum": [
+            "VARCO",
+            "PADIGLIONE"
+          ]
+        },
+        "mansione": {
+          "type": "string",
+          "enum": [
+            "ACCOGLIENZA",
+            "CONTROLLO_ACCESSI",
+            "INFO_POINT",
+            "SICUREZZA",
+            "TECNICO"
+          ]
+        },
+        "inizio": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "fine": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "personePreviste": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "personeAssegnate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "personeMancanti": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "note": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "ParametriEdizione": {
+      "type": "object",
+      "properties": {
+        "orePermanenza": {
+          "type": "number",
+          "minimum": 0.001
+        },
+        "pesoMedioKg": {
+          "type": "number",
+          "minimum": 0.001
+        },
+        "sogliaRumoreKg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "personePerMq": {
+          "type": "number",
+          "minimum": 0.001
+        },
+        "sogliaAvviso": {
+          "type": "number",
+          "minimum": 1e-06,
+          "maximum": 1
+        }
+      }
+    },
+    "KpiCode": {
+      "type": "string",
+      "enum": [
+        "visitatori_venduti",
+        "ingressi_effettivi",
+        "picco_presenza",
+        "saturazione_pct",
+        "visitatori_per_mq",
+        "ricavo_per_mq",
+        "costo_per_contatto",
+        "visite_stand",
+        "contatti_stand",
+        "contatti_per_100_visite",
+        "contatti_su_persone_ferme_pct",
+        "mql",
+        "interesse_pubblico",
+        "resa_lead_magnet"
+      ]
+    },
+    "KpiObservation": {
+      "type": "object",
+      "required": [
+        "codice",
+        "valore",
+        "unita",
+        "edizione",
+        "calcolatoIl",
+        "formulaVersione",
+        "fonte",
+        "qualita",
+        "stimato",
+        "simulato"
+      ],
+      "properties": {
+        "codice": {
+          "$ref": "#/definitions/KpiCode"
+        },
+        "valore": {
+          "type": "number"
+        },
+        "unita": {
+          "type": "string",
+          "example": "persone"
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "periodoDal": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "periodoAl": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "dimensioni": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Filtri come padiglione, stand, categoria o canale; mai identificativi personali."
+        },
+        "calcolatoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "formulaVersione": {
+          "type": "string",
+          "example": "1.0"
+        },
+        "fonte": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "qualita": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "ATTENZIONE",
+            "DA_VERIFICARE"
+          ]
+        },
+        "flagQualita": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stimato": {
+          "type": "boolean"
+        },
+        "simulato": {
+          "type": "boolean"
+        },
+        "nota": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "KpiResponse": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "items"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/KpiObservation"
+          }
+        }
+      }
+    },
+    "LottoKpi": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "calcolatoIl",
+        "formulaVersione",
+        "items"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "calcolatoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "formulaVersione": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intervalloDatiDal": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "intervalloDatiAl": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/KpiObservation"
+          }
+        }
+      }
+    },
+    "ConfermaLottoKpi": {
+      "type": "object",
+      "required": [
+        "batchId",
+        "stato",
+        "ricevutoIl",
+        "elementiAccettati"
+      ],
+      "properties": {
+        "batchId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "stato": {
+          "type": "string",
+          "enum": [
+            "ACCETTATO",
+            "GIA_RICEVUTO"
+          ]
+        },
+        "ricevutoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "elementiAccettati": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "elementiRifiutati": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "FactPage": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "page": {
+          "$ref": "#/definitions/PageInfo"
+        },
+        "estrattoIl": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "FattoVendita": {
+      "type": "object",
+      "required": [
+        "ticketRef",
+        "edizione",
+        "categoria",
+        "canale",
+        "quantita",
+        "importoEur",
+        "registratoIl"
+      ],
+      "properties": {
+        "ticketRef": {
+          "type": "string",
+          "description": "Token pseudonimizzato stabile per l'edizione, non il QR originale."
+        },
+        "ordineRef": {
+          "type": "string",
+          "description": "Token pseudonimizzato dell'ordine."
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "categoria": {
+          "type": "string"
+        },
+        "canale": {
+          "type": "string"
+        },
+        "giornoValido": {
+          "type": "string",
+          "format": "date",
+          "x-nullable": true
+        },
+        "quantita": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "importoEur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "registratoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "flagQualita": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FattoAccesso": {
+      "type": "object",
+      "required": [
+        "eventId",
+        "ticketRef",
+        "edizione",
+        "varco",
+        "lettoIl",
+        "esito",
+        "persone"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "ticketRef": {
+          "type": "string",
+          "description": "Token pseudonimizzato che consente il join senza esporre il QR."
+        },
+        "edizione": {
+          "type": "integer"
+        },
+        "varco": {
+          "type": "string"
+        },
+        "lettoIl": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "esito": {
+          "type": "string",
+          "enum": [
+            "INGRESSO",
+            "INGRESSO_RIFIUTATO"
+          ]
+        },
+        "persone": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flagQualita": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FattoStand": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "codiceStand",
+        "intervalloDal",
+        "contatti",
+        "contattiConConsenso",
+        "fonti",
+        "flagQualita"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "codiceStand": {
+          "type": "string"
+        },
+        "intervalloDal": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "visite": {
+          "type": "integer",
+          "minimum": 0,
+          "x-nullable": true,
+          "description": "Null quando l'intervallo non ha una fonte di visite; zero significa conteggio rilevato pari a zero."
+        },
+        "contatti": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Contatti raccolti nell'intervallo, senza email o identificativi."
+        },
+        "contattiConConsenso": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sottoinsieme adulto con entrambi i consensi, idoneita marketing e lead magnet quando richiesto."
+        },
+        "personeFermate": {
+          "type": "integer",
+          "minimum": 0,
+          "x-nullable": true,
+          "description": "Somma delle nuove persone rilevate dal sensore; null se non esiste una lettura per l'intervallo."
+        },
+        "fonti": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tabelle e fonti che hanno prodotto dati per l'intervallo."
+        },
+        "flagQualita": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "FattoCommerciale": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "espositoreRef",
+        "codiceStand",
+        "superficieMq",
+        "imponibileEur",
+        "stato",
+        "flagQualita",
+        "fonte"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "espositoreRef": {
+          "type": "string",
+          "description": "Identificativo interno senza ragione sociale, email o partita IVA."
+        },
+        "codiceStand": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "pacchetto": {
+          "$ref": "#/definitions/Pacchetto"
+        },
+        "superficieMq": {
+          "type": "number",
+          "minimum": 0,
+          "x-nullable": true
+        },
+        "imponibileListinoEur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "scontoPercentuale": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "imponibileEur": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accontoPagatoEur": {
+          "type": "number",
+          "minimum": 0,
+          "x-nullable": true
+        },
+        "saldoPagatoEur": {
+          "type": "number",
+          "minimum": 0,
+          "x-nullable": true
+        },
+        "stato": {
+          "$ref": "#/definitions/StatoPratica"
+        },
+        "dataFirma": {
+          "type": "string",
+          "format": "date",
+          "x-nullable": true
+        },
+        "flagQualita": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Segnala importi storici non dichiarati e pagamenti non tracciati."
+        },
+        "fonte": {
+          "type": "string",
+          "enum": [
+            "CONTRATTO_STORICO",
+            "PRATICA_CORRENTE"
+          ]
+        }
+      }
+    },
+    "FattoQualita": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "fonte",
+        "codice",
+        "conteggio"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "fonte": {
+          "type": "string"
+        },
+        "codice": {
+          "type": "string"
+        },
+        "conteggio": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "SeriePresenzePeso": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "codiceStand",
+        "items",
+        "erroreAttesoPercentuale"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer"
+        },
+        "codiceStand": {
+          "type": "string"
+        },
+        "erroreAttesoPercentuale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "minuto",
+              "presenzeStimate",
+              "letture"
+            ],
+            "properties": {
+              "minuto": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "presenzeStimate": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "letture": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "fonte": {
+                "type": "string",
+                "enum": [
+                  "SIMULATA",
+                  "SENSORE"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "securityDefinitions": {},
+  "security": [],
+  "tags": [
+    {
+      "name": "Sistema",
+      "description": "Stato e diagnostica del servizio."
+    },
+    {
+      "name": "Pubblico",
+      "description": "Consultazione e richieste dal portale pubblico."
+    },
+    {
+      "name": "Autenticazione",
+      "description": "Accesso, inviti e gestione della sessione."
+    },
+    {
+      "name": "Commerciale",
+      "description": "Richieste, pratiche, offerte e dati commerciali."
+    },
+    {
+      "name": "Operativita",
+      "description": "Accessi, scansioni e acquisizione dei conteggi."
+    },
+    {
+      "name": "Espositore",
+      "description": "Profilo e dati riservati all'organizzazione autenticata."
+    },
+    {
+      "name": "KPI",
+      "description": "Indicatori già calcolati e restituiti ai client."
+    },
+    {
+      "name": "Integrazione BID-BAD",
+      "description": "Esportazione fatti BID e ricezione dei lotti KPI BAD."
+    },
+    {
+      "name": "Amministrazione",
+      "description": "Configurazione delle edizioni e gestione degli avvisi."
+    }
+  ]
+}

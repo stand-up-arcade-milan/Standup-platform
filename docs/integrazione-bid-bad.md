@@ -108,6 +108,6 @@ L'host espone l'API a dispositivi della LAN. Il firewall deve limitare l'accesso
 
 La rete Wi-Fi condivisa permette ai laptop di raggiungere l'host, ma non instrada automaticamente il traffico dei servizi Microsoft cloud verso il suo indirizzo privato. I custom connector possono descrivere l'API tramite OpenAPI o Postman; per API private Microsoft documenta il gateway dati locale. Per Power BI Service il gateway può servire anche all'aggiornamento dei report che usano connettori custom.
 
-Il tenant scolastico, le licenze, i permessi amministrativi, il gateway disponibile e l'autenticazione compatibile non sono verificati. Quindi la demo via Power Apps/Power Automate/Power BI cloud resta subordinata a una prova con l'amministratore del tenant. Se non è disponibile un gateway autorizzato, mostrare React e Postman sulla LAN e non rendere pubblica l'API per aggirare il vincolo.
+Il connettore pronto da importare, il gateway e il login dall'app sono descritti in [power-apps/README.md](power-apps/README.md). L'API non si rende pubblica: Power Apps la raggiunge solo tramite il gateway dati locale installato sul portatile host.
 
 Riferimenti Microsoft: [custom connector e API private](https://learn.microsoft.com/en-us/connectors/custom-connectors/), [gateway in Power BI Service per connettori custom](https://learn.microsoft.com/en-us/power-bi/connect-data/service-gateway-custom-connectors).
