@@ -17,10 +17,12 @@ import { Route as BiglietteriaRouteImport } from './routes/biglietteria'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as CommercialeRouteImport } from './routes/commerciale'
 import { Route as EspositoreRouteImport } from './routes/espositore'
+import { Route as MappaRouteImport } from './routes/mappa'
 import { Route as OperativitaRouteImport } from './routes/operativita'
 import { Route as PannelloControlloRouteImport } from './routes/pannello-controllo'
-import { Route as MappaRouteImport } from './routes/mappa'
+import { Route as RegistrazioneRouteImport } from './routes/registrazione'
 import { Route as ReportRouteImport } from './routes/report'
+import { Route as RichiestaStandRouteImport } from './routes/richiesta-stand'
 import { Route as ScansioneRouteImport } from './routes/scansione'
 import { Route as SedeRouteImport } from './routes/sede'
 
@@ -64,14 +66,24 @@ const EspositoreRoute = EspositoreRouteImport.update({
   path: '/espositore',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MappaRoute = MappaRouteImport.update({
+  id: '/mappa',
+  path: '/mappa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OperativitaRoute = OperativitaRouteImport.update({
   id: '/operativita',
   path: '/operativita',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MappaRoute = MappaRouteImport.update({
-  id: '/mappa',
-  path: '/mappa',
+const PannelloControlloRoute = PannelloControlloRouteImport.update({
+  id: '/pannello-controllo',
+  path: '/pannello-controllo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrazioneRoute = RegistrazioneRouteImport.update({
+  id: '/registrazione',
+  path: '/registrazione',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportRoute = ReportRouteImport.update({
@@ -79,9 +91,9 @@ const ReportRoute = ReportRouteImport.update({
   path: '/report',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PannelloControlloRoute = PannelloControlloRouteImport.update({
-  id: '/pannello-controllo',
-  path: '/pannello-controllo',
+const RichiestaStandRoute = RichiestaStandRouteImport.update({
+  id: '/richiesta-stand',
+  path: '/richiesta-stand',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScansioneRoute = ScansioneRouteImport.update({
@@ -104,10 +116,12 @@ export interface FileRoutesByFullPath {
   '/calendario': typeof CalendarioRoute
   '/commerciale': typeof CommercialeRoute
   '/espositore': typeof EspositoreRoute
-  '/operativita': typeof OperativitaRoute
   '/mappa': typeof MappaRoute
-  '/report': typeof ReportRoute
+  '/operativita': typeof OperativitaRoute
   '/pannello-controllo': typeof PannelloControlloRoute
+  '/registrazione': typeof RegistrazioneRoute
+  '/report': typeof ReportRoute
+  '/richiesta-stand': typeof RichiestaStandRoute
   '/scansione': typeof ScansioneRoute
   '/sede': typeof SedeRoute
 }
@@ -120,10 +134,12 @@ export interface FileRoutesByTo {
   '/calendario': typeof CalendarioRoute
   '/commerciale': typeof CommercialeRoute
   '/espositore': typeof EspositoreRoute
-  '/operativita': typeof OperativitaRoute
   '/mappa': typeof MappaRoute
-  '/report': typeof ReportRoute
+  '/operativita': typeof OperativitaRoute
   '/pannello-controllo': typeof PannelloControlloRoute
+  '/registrazione': typeof RegistrazioneRoute
+  '/report': typeof ReportRoute
+  '/richiesta-stand': typeof RichiestaStandRoute
   '/scansione': typeof ScansioneRoute
   '/sede': typeof SedeRoute
 }
@@ -137,10 +153,12 @@ export interface FileRoutesById {
   '/calendario': typeof CalendarioRoute
   '/commerciale': typeof CommercialeRoute
   '/espositore': typeof EspositoreRoute
-  '/operativita': typeof OperativitaRoute
   '/mappa': typeof MappaRoute
-  '/report': typeof ReportRoute
+  '/operativita': typeof OperativitaRoute
   '/pannello-controllo': typeof PannelloControlloRoute
+  '/registrazione': typeof RegistrazioneRoute
+  '/report': typeof ReportRoute
+  '/richiesta-stand': typeof RichiestaStandRoute
   '/scansione': typeof ScansioneRoute
   '/sede': typeof SedeRoute
 }
@@ -155,10 +173,12 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/commerciale'
     | '/espositore'
-    | '/operativita'
     | '/mappa'
-    | '/report'
+    | '/operativita'
     | '/pannello-controllo'
+    | '/registrazione'
+    | '/report'
+    | '/richiesta-stand'
     | '/scansione'
     | '/sede'
   fileRoutesByTo: FileRoutesByTo
@@ -171,10 +191,12 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/commerciale'
     | '/espositore'
-    | '/operativita'
     | '/mappa'
-    | '/report'
+    | '/operativita'
     | '/pannello-controllo'
+    | '/registrazione'
+    | '/report'
+    | '/richiesta-stand'
     | '/scansione'
     | '/sede'
   id:
@@ -187,10 +209,12 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/commerciale'
     | '/espositore'
-    | '/operativita'
     | '/mappa'
-    | '/report'
+    | '/operativita'
     | '/pannello-controllo'
+    | '/registrazione'
+    | '/report'
+    | '/richiesta-stand'
     | '/scansione'
     | '/sede'
   fileRoutesById: FileRoutesById
@@ -204,10 +228,12 @@ export interface RootRouteChildren {
   CalendarioRoute: typeof CalendarioRoute
   CommercialeRoute: typeof CommercialeRoute
   EspositoreRoute: typeof EspositoreRoute
-  OperativitaRoute: typeof OperativitaRoute
   MappaRoute: typeof MappaRoute
-  ReportRoute: typeof ReportRoute
+  OperativitaRoute: typeof OperativitaRoute
   PannelloControlloRoute: typeof PannelloControlloRoute
+  RegistrazioneRoute: typeof RegistrazioneRoute
+  ReportRoute: typeof ReportRoute
+  RichiestaStandRoute: typeof RichiestaStandRoute
   ScansioneRoute: typeof ScansioneRoute
   SedeRoute: typeof SedeRoute
 }
@@ -270,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EspositoreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mappa': {
+      id: '/mappa'
+      path: '/mappa'
+      fullPath: '/mappa'
+      preLoaderRoute: typeof MappaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/operativita': {
       id: '/operativita'
       path: '/operativita'
@@ -277,11 +310,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OperativitaRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/mappa': {
-      id: '/mappa'
-      path: '/mappa'
-      fullPath: '/mappa'
-      preLoaderRoute: typeof MappaRouteImport
+    '/pannello-controllo': {
+      id: '/pannello-controllo'
+      path: '/pannello-controllo'
+      fullPath: '/pannello-controllo'
+      preLoaderRoute: typeof PannelloControlloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registrazione': {
+      id: '/registrazione'
+      path: '/registrazione'
+      fullPath: '/registrazione'
+      preLoaderRoute: typeof RegistrazioneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/report': {
@@ -291,11 +331,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pannello-controllo': {
-      id: '/pannello-controllo'
-      path: '/pannello-controllo'
-      fullPath: '/pannello-controllo'
-      preLoaderRoute: typeof PannelloControlloRouteImport
+    '/richiesta-stand': {
+      id: '/richiesta-stand'
+      path: '/richiesta-stand'
+      fullPath: '/richiesta-stand'
+      preLoaderRoute: typeof RichiestaStandRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scansione': {
@@ -324,10 +364,12 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarioRoute: CalendarioRoute,
   CommercialeRoute: CommercialeRoute,
   EspositoreRoute: EspositoreRoute,
-  OperativitaRoute: OperativitaRoute,
   MappaRoute: MappaRoute,
-  ReportRoute: ReportRoute,
+  OperativitaRoute: OperativitaRoute,
   PannelloControlloRoute: PannelloControlloRoute,
+  RegistrazioneRoute: RegistrazioneRoute,
+  ReportRoute: ReportRoute,
+  RichiestaStandRoute: RichiestaStandRoute,
   ScansioneRoute: ScansioneRoute,
   SedeRoute: SedeRoute,
 }

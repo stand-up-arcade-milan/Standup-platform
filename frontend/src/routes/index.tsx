@@ -57,15 +57,15 @@ function HomePage() {
     },
     {
       domanda: 'Dove acquisto i biglietti?',
-      risposta: <>Dalla pagina <Link to="/biglietteria">biglietteria</Link> del portale, in arrivo a breve.</>,
+      risposta: <>Dalla pagina <Link to="/biglietteria">biglietteria</Link>, che porta al sistema di vendita ufficiale del festival.</>,
     },
     {
       domanda: 'Come mi registro come visitatore?',
-      risposta: <>La registrazione dei visitatori è <strong>in arrivo</strong>: per ora il portale pubblico mostra edizione, sede, date e avvisi ufficiali.</>,
+      risposta: <>Dalla pagina <Link to="/registrazione">registrazione visitatori</Link>: bastano l'email e, se vuoi, i tuoi interessi. I consensi sono separati e facoltativi.</>,
     },
     {
       domanda: 'Come richiedo uno stand?',
-      risposta: <>Il modulo di richiesta stand è <strong>in arrivo</strong>: chi ha già un account espositore trova contratti, documenti e stato della richiesta nella propria area.</>,
+      risposta: <>Compila la <Link to="/richiesta-stand">richiesta stand</Link>: il team commerciale prepara l'offerta. Chi ha già un account espositore trova contratti, documenti e stato della richiesta nella propria area.</>,
     },
     {
       domanda: 'Quanti visitatori ha fatto l\u2019ultima edizione?',
@@ -90,12 +90,8 @@ function HomePage() {
           </p>
           <div className="cta-row">
             <Link className="button button--lime" to="/accesso">Accedi al portale</Link>
-            <button type="button" className="button button--dark" disabled title="Registrazione visitatori in arrivo">
-              Registrati come visitatore
-            </button>
-            <button type="button" className="button button--dark" disabled title="Richiesta stand in arrivo">
-              Richiedi uno stand
-            </button>
+            <Link className="button button--dark" to="/registrazione">Registrati come visitatore</Link>
+            <Link className="button button--dark" to="/richiesta-stand">Richiedi uno stand</Link>
           </div>
           <p className="home-hero__nota">I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link>.</p>
         </div>
@@ -124,18 +120,18 @@ function HomePage() {
             <IconaSede />
             <span>DOVE</span>
             <strong>{attiva?.sede ?? 'Sede in definizione'}</strong>
-            <small>Milano &middot; vai alla mappa &rarr;</small>
+            <small>Milano &middot; sede e padiglioni &rarr;</small>
           </Link>
           <Link to="/calendario" className="brief-item brief-item--link brief-item--calendario">
             <IconaCalendario />
             <span>QUANDO</span>
             <strong>{dateFiera ?? 'Date in definizione'}</strong>
-            <small>{statoLabel ? `edizione ${attiva?.anno} \u00b7 ${statoLabel}` : 'edizione in definizione'} &middot; masterclass &rarr;</small>
+            <small>{statoLabel ? `edizione ${attiva?.anno} \u00b7 ${statoLabel}` : 'edizione in definizione'} &middot; date e orari &rarr;</small>
           </Link>
           <Link to="/biglietteria" className="brief-item brief-item--link brief-item--biglietti">
             <IconaBiglietto />
             <span>BIGLIETTI</span>
-            <strong>In arrivo</strong>
+            <strong>Vendita online</strong>
             <small>Vai alla pagina biglietteria &rarr;</small>
           </Link>
         </div>
@@ -173,7 +169,7 @@ function HomePage() {
       </section>
 
       <p className="footnote">
-        I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link> del portale, in arrivo a breve.
+        I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link>.
       </p>
     </section>
   )

@@ -464,3 +464,16 @@ td small { display: block; margin-top: .23rem; color: #938a99; font-size: .68rem
 .report-definitions { margin-top:1rem; }.definition-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.2rem; }.definition-list article { display:grid; grid-template-columns:minmax(120px,.55fr) minmax(0,1fr); gap:.5rem 1rem; padding:.85rem 0; border-top:1px solid var(--line); }.definition-list article div { display:grid; gap:.2rem; }.definition-list article small,.definition-list article > span { color:var(--muted); font-size:.68rem; }.definition-list article p { margin:0; color:#d5ceda; font-size:.76rem; line-height:1.5; }
 @media(max-width:850px) { .report-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .access-grid { grid-template-columns:1fr; } }
 @media(max-width:600px) { .report-filter-grid,.definition-list { grid-template-columns:1fr; } .report-observations article,.definition-list article { grid-template-columns:1fr; } .selected-exhibitor { align-items:start; flex-direction:column; } .report-filter-actions { align-items:start; flex-direction:column; } }
+
+/* Pagine pubbliche: biglietteria, sede, calendario, registrazione e richiesta stand */
+.ticket-panel { display: grid; gap: 1rem; max-width: 46rem; }
+.ticket-panel .button { justify-self: start; }
+.sede-list { display: grid; gap: .45rem; margin: 0; padding-left: 1.1rem; color: #e0dbe6; font-size: .9rem; text-transform: capitalize; }
+.public-form { max-width: 46rem; }
+.public-form .panel { margin-top: 1rem; }
+.public-form .button { justify-self: start; }
+.check-group { display: grid; grid-template-columns: repeat(auto-fit,minmax(13rem,1fr)); gap: .5rem; margin: 0; padding: .8rem; border: 1px solid #3b333f; border-radius: .6rem; }
+.check-group legend { padding: 0 .3rem; color: #e0dbe6; font-size: .81rem; font-weight: 650; }
+textarea { width: 100%; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: #171219; color: var(--paper); font: inherit; resize: vertical; }
+textarea:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px #cbff8c24; }
+@media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
