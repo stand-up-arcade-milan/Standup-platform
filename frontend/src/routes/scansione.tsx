@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { api, ApiError, readToken, saveToken } from '../services/api'
+import { api, ApiError, readToken } from '../services/api'
+import { RequireRole } from '../components/RequireRole'
 
-export const Route = createFileRoute('/scansione')({ component: ScanPage })
+export const Route = createFileRoute('/scansione')({ component: () => <RequireRole roles={['STAFF', 'ESPOSITORE']}><ScanPage /></RequireRole> })
 
 type ScanResult = { eventId: string; accettata: boolean; duplicata: boolean; conteggioStand: number; leadAcquisito: boolean; messaggio?: string }
 type LeadMagnet = { id: number; titolo: string; tipo: string }
@@ -15,7 +16,6 @@ function ScanPage() {
   const [edition, setEdition] = useState('2026')
   const [stand, setStand] = useState('')
   const [operator, setOperator] = useState('')
-  const [tokenInput, setTokenInput] = useState(readToken('internal') ?? '')
   const [ticketRef, setTicketRef] = useState('')
   const [email, setEmail] = useState('')
   const [shareContact, setShareContact] = useState(false)
@@ -75,12 +75,6 @@ function ScanPage() {
     stream.current = null; setCameraOn(false)
   }
 
-  function connect(event: FormEvent) {
-    event.preventDefault()
-    saveToken('internal', tokenInput.trim())
-    setError('')
-  }
-
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(''); setResult(null); setSending(true); stopCamera()
     try {
@@ -96,14 +90,13 @@ function ScanPage() {
       }, 'internal')
       setResult(response); setTicketRef(''); setEmail(''); setShareContact(false); setConsentExhibitors(false); setConsentMarketing(false); setAgeBand(''); setLeadMagnetId('')
     } catch (reason) {
-      setError(reason instanceof ApiError && reason.status === 401 ? 'Token non valido o scaduto. Ricollega un token operatore.' : reason instanceof Error ? reason.message : 'Invio non riuscito. La scansione resta nel modulo per consentire un nuovo tentativo.')
+      setError(reason instanceof ApiError && reason.status === 401 ? 'La sessione non è più valida: accedi di nuovo dalla pagina Accesso.' : reason instanceof Error ? reason.message : 'Invio non riuscito. La scansione resta nel modulo per consentire un nuovo tentativo.')
     } finally { setSending(false) }
   }
 
   return <section className="scan-page">
     <div className="page-heading"><div><p className="eyebrow">OPERATIVITÀ · 06</p><h2>Scansione allo stand</h2><p className="intro">Registra una visita in pochi secondi. Nessun nome del visitatore viene mostrato.</p></div><span className="live-indicator"><i /> PRONTO AL CHECK-IN</span></div>
 
-    <form className="access-strip" onSubmit={connect}><label htmlFor="scan-token">Token operatore</label><input id="scan-token" type="password" autoComplete="off" value={tokenInput} onChange={(event) => setTokenInput(event.target.value)} placeholder="Token staff o dispositivo" /><button className="button button--dark">Collega</button><span>Conservato solo nella scheda corrente.</span></form>
     {error && <p className="alert alert--error" role="alert">{error}</p>}
 
     <div className="scan-layout">

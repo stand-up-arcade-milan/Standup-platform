@@ -2,6 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { api, formatDate } from '../services/api'
 import { RequireRole } from '../components/RequireRole'
+import { useAuth } from '../components/AuthProvider'
 
 export const Route = createFileRoute('/operativita')({ component: OperationsPage })
 
@@ -80,6 +81,8 @@ function dimensioneRilevante(item: KpiItem): string {
 const INTERVALLO_AGGIORNAMENTO_MS = 30_000
 
 function OperationsPage() {
+  const { session } = useAuth()
+  const canReadNotices = session?.role === 'STAFF' || session?.role === 'AMMINISTRATORE'
   const [editions, setEditions] = useState<Edition[]>([])
   const [edition, setEdition] = useState('')
   const [kpis, setKpis] = useState<KpiItem[]>([])
@@ -107,7 +110,8 @@ function OperationsPage() {
     }
     const results = await Promise.allSettled([
       api<{ items: KpiItem[] }>(`/kpi/affluenza?edizione=${edition}`, {}, 'exhibitor'),
-      api<{ items: Notice[] }>('/avvisi?pubblico=STAFF', {}, 'exhibitor'),
+      // Gli avvisi dello staff sono riservati a Staff e Amministratore: la Direzione vede affluenza e turni.
+      canReadNotices ? api<{ items: Notice[] }>('/avvisi?pubblico=STAFF', {}, 'exhibitor') : Promise.resolve({ items: [] as Notice[] }),
       api<{ items: Turno[] }>(`/turni?anno=${edition}`, {}, 'exhibitor'),
     ] as const)
     const [affluenza, avvisi, turniRisultato] = results
@@ -121,7 +125,7 @@ function OperationsPage() {
     setMessages(failures)
     setLetturaAlle(new Date())
     setLoading(false)
-  }, [edition])
+  }, [edition, canReadNotices])
 
   useEffect(() => { void load() }, [load])
 

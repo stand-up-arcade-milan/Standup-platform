@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { api, ApiError, clearToken, downloadFile, formatDate, formatEuro, query, readToken, saveToken } from '../services/api'
+import { api, ApiError, downloadFile, formatDate, formatEuro, query, readToken } from '../services/api'
+import { useAuth } from '../components/AuthProvider'
+import { RequireRole } from '../components/RequireRole'
 
 export const Route = createFileRoute('/espositore')({ component: ExhibitorPage })
 
@@ -17,7 +19,8 @@ function ExhibitorPage() {
   const [edition, setEdition] = useState('2026')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [connected, setConnected] = useState(Boolean(readToken('exhibitor')))
+  const auth = useAuth()
+  const connected = auth.session?.role === 'ESPOSITORE'
   const [profile, setProfile] = useState<Profile | null>(null)
   const [contract, setContract] = useState<Contract | null>(null)
   const [contacts, setContacts] = useState<Contact[]>([])
@@ -42,7 +45,7 @@ function ExhibitorPage() {
     catch (error) {
       setMessages({ profile: error instanceof Error ? error.message : 'Profilo non disponibile.' })
       setLoading(false)
-      if (error instanceof ApiError && error.status === 401) { clearToken('exhibitor'); setConnected(false) }
+      if (error instanceof ApiError && error.status === 401) auth.logout()
       return
     }
     const tasks = [
@@ -59,7 +62,7 @@ function ExhibitorPage() {
         const error = result.reason
         next[key] = error instanceof Error ? error.message : 'Dati temporaneamente non disponibili.'
         if (error instanceof ApiError && error.status === 401) {
-          clearToken('exhibitor'); setConnected(false)
+          auth.logout()
         }
       }
     })
@@ -81,9 +84,8 @@ function ExhibitorPage() {
   async function login(event: FormEvent) {
     event.preventDefault(); setBusyLogin(true); setMessages({}); setLoginNotice('')
     try {
-      const result = await api<{ accessToken: string }>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
-      saveToken('exhibitor', result.accessToken)
-      setConnected(true); setPassword('')
+      await auth.login({ email, password })
+      setPassword('')
     } catch (error) {
       setMessages({ login: error instanceof Error ? error.message : 'Accesso non riuscito.' })
     } finally { setBusyLogin(false) }
@@ -109,10 +111,13 @@ function ExhibitorPage() {
     } finally { setBusyRecovery(false) }
   }
 
-  function logout() { clearToken('exhibitor'); setConnected(false); setProfile(null); setContract(null); setContacts([]); setKpis([]); setNotices([]) }
+  function logout() { auth.logout(); setProfile(null); setContract(null); setContacts([]); setKpis([]); setNotices([]) }
 
   const balance = contract?.totaleEur == null || contract.accontiEur == null ? null : contract.totaleEur - contract.accontiEur
   const premium = profile?.pacchetto === 'PREMIUM' || contract?.pacchetto === 'PREMIUM'
+
+  // Con una sessione di un altro ruolo si mostra il messaggio di area riservata, non un secondo login.
+  if (auth.session && !connected) return <RequireRole roles={['ESPOSITORE']}>{null}</RequireRole>
 
   if (!connected) return <section className="login-page">
     <div className="login-aside"><p className="eyebrow">AREA ESPOSITORI · 05</p><h2>La tua presenza<br />in fiera, a colpo d’occhio.</h2><p>Contratto, stand, documenti e risultati condivisi per la tua organizzazione.</p><span className="login-mark">ARCADE<br />MILANO</span></div>
@@ -122,8 +127,8 @@ function ExhibitorPage() {
         {loginNotice && <p className="alert alert--success" role="status">{loginNotice}</p>}
         <label>Email<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
         <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-        <button className="button button--lime button--wide" disabled={busyLogin}>{busyLogin ? 'Accesso…' : 'Accedi'}</button>
-        {messages.login && <p className="alert alert--error" role="alert">{messages.login}</p>}
+        <button className="button button--lime button--wide" disabled={busyLogin || auth.isLoading}>{busyLogin || auth.isLoading ? 'Accesso…' : 'Accedi'}</button>
+        {(messages.login || auth.error) && <p className="alert alert--error" role="alert">{messages.login || auth.error}</p>}
         <button type="button" className="text-button" onClick={() => { setMessages({}); setAuthMode('recovery') }}>Hai dimenticato la password?</button>
       </form>}
       {authMode === 'recovery' && <form className="auth-form" onSubmit={requestPasswordRecovery}>

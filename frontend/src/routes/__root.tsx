@@ -22,7 +22,7 @@ const NAV: NavItem[] = [
   { to: '/operativita', label: 'Operatività evento', roles: ['STAFF', 'DIREZIONE', 'AMMINISTRATORE'] },
   { to: '/commerciale', label: 'Commerciale', roles: ['COMMERCIALE', 'AMMINISTRATORE'] },
   { to: '/espositore', label: 'Area espositore', roles: ['ESPOSITORE', 'AMMINISTRATORE'] },
-  { to: '/scansione', label: 'Scansione stand', roles: ['STAFF', 'ESPOSITORE', 'AMMINISTRATORE'] },
+  { to: '/scansione', label: 'Scansione stand', roles: ['STAFF', 'ESPOSITORE'] },
   { to: '/accessi', label: 'Varchi', roles: ['STAFF', 'DIREZIONE', 'AMMINISTRATORE'] },
   { to: '/report', label: 'Report', roles: ['DIREZIONE', 'AMMINISTRATORE', 'COMMERCIALE'] },
 ]

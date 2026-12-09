@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { api, ApiError, downloadFile, formatDate, formatEuro, query, readToken, saveToken } from '../services/api'
+import { api, ApiError, downloadFile, formatDate, formatEuro, query, readToken } from '../services/api'
+import { RequireRole } from '../components/RequireRole'
 
-export const Route = createFileRoute('/commerciale')({ component: CommercialPage })
+export const Route = createFileRoute('/commerciale')({ component: () => <RequireRole roles={['COMMERCIALE', 'AMMINISTRATORE']}><CommercialPage /></RequireRole> })
 
 type Page<T> = { items: T[]; page?: { nextCursor?: string | null } }
 type Stand = { codice: string; padiglione: string; superficieMq?: number; stato: string }
@@ -15,7 +16,6 @@ type Practice = { id: string; edizione: number; idEspositore: string; codiceStan
 function CommercialPage() {
   const [edition, setEdition] = useState('2026')
   const [stateFilter, setStateFilter] = useState('')
-  const [tokenInput, setTokenInput] = useState(readToken('internal') ?? '')
   const [requests, setRequests] = useState<RequestRow[]>([])
   const [practices, setPractices] = useState<Practice[]>([])
   const [stands, setStands] = useState<Stand[]>([])
@@ -55,12 +55,12 @@ function CommercialPage() {
       if (protectedError?.status === 'rejected') {
         const error = protectedError.reason
         setFailure(error instanceof ApiError && error.status === 401
-          ? 'Inserisci un bearer token interno valido per accedere alle richieste, alle pratiche e agli stand.'
+          ? 'La sessione non è più valida: accedi di nuovo dalla pagina Accesso.'
           : error instanceof Error ? error.message : 'Non e stato possibile caricare il back office.')
       }
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'Non è stato possibile caricare il back office.')
-      if (error instanceof ApiError && error.status === 401) setFailure('Inserisci un bearer token interno valido per accedere alle richieste, alle pratiche e agli stand.')
+      if (error instanceof ApiError && error.status === 401) setFailure('La sessione non è più valida: accedi di nuovo dalla pagina Accesso.')
     } finally {
       setBusy(false)
     }
@@ -77,13 +77,6 @@ function CommercialPage() {
   const filteredStands = useMemo(() => stands.filter((item) => `${item.codice} ${item.padiglione} ${item.stato}`.toLowerCase().includes(standSearch.trim().toLowerCase())), [stands, standSearch])
   const visibleStands = filteredStands.slice(standPage * 12, standPage * 12 + 12)
   const dataReady = !busy && !failure
-
-  function connect(event: FormEvent) {
-    event.preventDefault()
-    saveToken('internal', tokenInput.trim())
-    setNotice('Token disponibile solo in questa scheda del browser.')
-    void load()
-  }
 
   async function createPractice(event: FormEvent) {
     event.preventDefault()
@@ -153,10 +146,6 @@ function CommercialPage() {
         <label className="edition-picker">Edizione<select value={edition} onChange={(event) => { setEdition(event.target.value); setStandPage(0) }}><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></label>
       </div>
 
-      <form className="access-strip" onSubmit={connect}>
-        <label htmlFor="internal-token">Token aziendale</label><input id="internal-token" value={tokenInput} onChange={(event) => setTokenInput(event.target.value)} type="password" autoComplete="off" placeholder="Bearer token interno" />
-        <button className="button button--dark" type="submit">Collega</button><span>Il token resta nella sessione corrente.</span>
-      </form>
       {failure && <p className="alert alert--error" role="alert">{failure}</p>}
       {notice && <p className="alert alert--success" role="status">{notice}</p>}
 
@@ -170,12 +159,12 @@ function CommercialPage() {
       <div className="content-grid content-grid--commercial">
         <section className="panel">
           <div className="panel-heading"><div><p className="eyebrow">PIPELINE</p><h3>Pratiche commerciali</h3></div><label className="compact-field">Stato<select value={stateFilter} onChange={(event) => setStateFilter(event.target.value)}><option value="">Tutti</option><option>BOZZA</option><option>INVIATA</option><option>FIRMATA</option><option>ACCONTO_RICEVUTO</option></select></label></div>
-          {busy ? <Loading /> : failure ? <Empty text="Le pratiche non sono disponibili. Verifica il token e riprova." /> : practices.length === 0 ? <Empty text="Nessuna pratica disponibile per questi filtri." /> : <div className="table-wrap"><table><thead><tr><th>Espositore</th><th>Stand</th><th>Stato</th><th>Pacchetto</th><th>Totale</th></tr></thead><tbody>{practices.map((item) => <tr key={item.id} className={selected?.id === item.id ? 'row-selected' : ''}><td><button className="text-button" onClick={() => void selectPractice(item)}>{exhibitors.find((company) => company.id === item.idEspositore)?.nomePubblico ?? item.idEspositore}</button><small>{item.id.slice(0, 8)}</small></td><td>{item.codiceStand ?? 'Da assegnare'}</td><td><StateBadge value={item.stato} /></td><td>{item.pacchetto}</td><td>{formatEuro(item.totaleEur)}</td></tr>)}</tbody></table></div>}
+          {busy ? <Loading /> : failure ? <Empty text="Le pratiche non sono disponibili. Accedi di nuovo e riprova." /> : practices.length === 0 ? <Empty text="Nessuna pratica disponibile per questi filtri." /> : <div className="table-wrap"><table><thead><tr><th>Espositore</th><th>Stand</th><th>Stato</th><th>Pacchetto</th><th>Totale</th></tr></thead><tbody>{practices.map((item) => <tr key={item.id} className={selected?.id === item.id ? 'row-selected' : ''}><td><button className="text-button" onClick={() => void selectPractice(item)}>{exhibitors.find((company) => company.id === item.idEspositore)?.nomePubblico ?? item.idEspositore}</button><small>{item.id.slice(0, 8)}</small></td><td>{item.codiceStand ?? 'Da assegnare'}</td><td><StateBadge value={item.stato} /></td><td>{item.pacchetto}</td><td>{formatEuro(item.totaleEur)}</td></tr>)}</tbody></table></div>}
         </section>
 
         <section className="panel panel--requests">
           <div className="panel-heading"><div><p className="eyebrow">IN INGRESSO</p><h3>Richieste ricevute</h3></div><span className="count-pill">{dataReady ? requests.length : '—'}</span></div>
-          {busy ? <Loading /> : failure ? <Empty text="Le richieste non sono disponibili. Verifica il token e riprova." /> : requests.length === 0 ? <Empty text="Non ci sono richieste da mostrare." /> : <div className="request-list">{requests.map((item) => <article className="request-card" key={item.id}><div><StateBadge value={item.stato} /><span className="muted">{formatDate(item.creataIl)}</span></div><h4>{item.azienda ?? 'Richiesta visitatore'}</h4><p>{item.categoria ?? item.tipo} · {item.metriQuadriDesiderati ? `${item.metriQuadriDesiderati} m² richiesti` : 'Nessuna superficie indicata'}</p><small>Rif. {item.id.slice(0, 8)}</small></article>)}</div>}
+          {busy ? <Loading /> : failure ? <Empty text="Le richieste non sono disponibili. Accedi di nuovo e riprova." /> : requests.length === 0 ? <Empty text="Non ci sono richieste da mostrare." /> : <div className="request-list">{requests.map((item) => <article className="request-card" key={item.id}><div><StateBadge value={item.stato} /><span className="muted">{formatDate(item.creataIl)}</span></div><h4>{item.azienda ?? 'Richiesta visitatore'}</h4><p>{item.categoria ?? item.tipo} · {item.metriQuadriDesiderati ? `${item.metriQuadriDesiderati} m² richiesti` : 'Nessuna superficie indicata'}</p><small>Rif. {item.id.slice(0, 8)}</small></article>)}</div>}
         </section>
       </div>
 
