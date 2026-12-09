@@ -356,7 +356,7 @@ def scrivi_report(path, reconciliation, control_rows, missing, commercial, migra
                   "- Gli sconti sorgente espressi come frazioni (per esempio 0,05) sono convertiti in punti percentuali.",
                   "- Le voci non presenti nel listino sono conservate come righe storiche del contratto, senza inventare una voce attiva.",
                   "- Il pacchetto storico non dichiarato è mostrato come NON_DICHIARATO; la data dell'acconto non crea un importo di pagamento mancante.",
-                  "- L'edizione 2026 resta PIANIFICATA senza date; la fonte non ne dichiara le date della fiera."]
+                  "- L'edizione 2026 è PIANIFICATA dal 18 al 20 dicembre 2026, come deciso dal team (V032)."]
     lines += ["", "## Righe scartate", "", "| Fonte | Motivo | Righe |", "|---|---|---:|"]
     for source, reason, total in scarto_counts:
         lines.append(f"| {source} | `{reason}` | {total:,} |".replace(",", "."))

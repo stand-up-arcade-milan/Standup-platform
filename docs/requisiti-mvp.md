@@ -139,7 +139,7 @@ Pedane, sensori AI, pacchetti, posizione degli stand, registrazione del visitato
 | Prezzi e superfici degli stand | Listino e superfici simulati, finché il cliente non li fornisce | Report direzione |
 | Costi per il costo per contatto | Costi come parametro per edizione, valori simulati | Report direzione |
 | Lead magnet nei dati 2025 | I contatti 2025 utilizzabili valgono come MQL, perché il lead magnet non esisteva ancora | Report e area espositore |
-| Sensori di peso, pedane e sensori AI | Letture simulate con un profilo di giornata realistico, l'installazione va concordata con il cliente per il 2026 | Cruscotto staff e riepilogo espositore |
+| Sensori di peso, pedane e sensori AI | Letture simulate con un profilo di giornata realistico; i dispositivi reali inviano lo stesso messaggio | Cruscotto staff e riepilogo espositore |
 | Tornelli e biglietteria reali | Simulatore che invia lo stesso messaggio di un dispositivo vero | Documentazione API |
 | Account aziendali | Utenti di prova per ruolo, se Entra ID non è disponibile | README |
 

@@ -47,7 +47,7 @@ Dopo l'invio, BAD può verificare i numeri con GET /api/v1/kpi/direzione, /afflu
 
 ## Definizioni KPI da allineare
 
-L'issue GitHub #10 resta il punto di revisione BID–BAD. Prima di considerare i numeri ufficiali concordare per ciascun codice: definizione e unità, popolazione inclusa, finestra temporale e fuso, dimensioni ammesse, fonti, esclusioni, regole null/zero, comportamento per dati simulati e versione formula. In particolare restano da rendere espliciti visitatori unici rispetto agli ingressi, persone fermate e conversione, costo per contatto rispetto a costo per MQL, interesse pubblico, saturazione e ricavo per metro quadro.
+Le definizioni dei KPI concordate tra BID e BAD (MQL, costo per MQL, picco, presenze dal peso) sono in [decisioni-del-team.md](decisioni-del-team.md). Per ogni codice BAD dichiara nel lotto unità, finestra temporale, fonti, qualità, dati simulati e versione della formula.
 
 ## Errori e retry
 

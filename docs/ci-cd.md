@@ -40,7 +40,7 @@ Il lint Redocly verifica la forma del contratto, mentre la suite confronta tutti
 
 Il frontend di rilascio serve gli asset statici con Nginx e inoltra `/api/` e `/actuator/` al servizio Compose `backend`. Il Dockerfile mantiene il server Vite come target predefinito per lo sviluppo locale.
 
-La pipeline pubblica immagini eseguibili ma non distribuisce l'applicazione. Restano da concordare ambiente, dominio e segreti di deploy.
+La pipeline pubblica immagini eseguibili ma non distribuisce l'applicazione: la demo gira in locale con Docker Compose e i segreti restano nel file `.env.demo`, fuori dal repository.
 
 ## Pubblicare una versione
 
