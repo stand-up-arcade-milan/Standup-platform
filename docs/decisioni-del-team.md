@@ -36,6 +36,6 @@ Scelte prese dal team Stand Up dove i dati o il brief non davano una risposta. O
 | Tema | Decisione |
 | --- | --- |
 | Ingresso | Una sola pagina di accesso per tutti i ruoli: email e password, Google o Microsoft. La vista cambia dopo l'autenticazione |
-| Demo | Si entra con email e password degli account di prova; Google e Microsoft si accendono impostando i rispettivi client id |
+| Presentazione | Si entra con email e password degli account di prova; Google e Microsoft si accendono impostando i rispettivi client id |
 | Offerte | La piattaforma genera l'offerta in PDF e archivia un riepilogo alla firma; il contratto firmato resta il documento ufficiale dell'organizzazione |
 | Dati personali | Email e QR non escono mai negli export e nei KPI; ogni espositore vede solo i propri contatti |

@@ -1,10 +1,10 @@
-"""Crea o aggiorna gli account di prova della demo, uno per ruolo.
+"""Crea o aggiorna gli account di prova per la presentazione, uno per ruolo.
 
 Le password non stanno nella repository: lo script le genera a caso a ogni esecuzione
-(oppure usa DEMO_PASSWORD se impostata) e le stampa una volta sola, da passare al team.
+(oppure usa PRESENTAZIONE_PASSWORD se impostata) e le stampa una volta sola, da passare al team.
 
 Uso:
-    python scripts/demo/crea_account_demo.py --dsn postgresql://arcade_admin:PASSWORD@localhost:5432/arcade
+    python scripts/presentazione/crea_account.py --dsn postgresql://arcade_admin:PASSWORD@localhost:5432/arcade
 """
 
 import argparse
@@ -17,11 +17,11 @@ import psycopg
 
 ITERAZIONI = 210000
 ACCOUNT_INTERNI = (
-    ("staff@demo.arcade.invalid", "STAFF"),
-    ("commerciale@demo.arcade.invalid", "COMMERCIALE"),
-    ("admin@demo.arcade.invalid", "AMMINISTRATORE"),
+    ("staff@arcade.invalid", "STAFF"),
+    ("commerciale@arcade.invalid", "COMMERCIALE"),
+    ("admin@arcade.invalid", "AMMINISTRATORE"),
 )
-DIREZIONE = ("direzione@demo.arcade.invalid", "Demo", "Direzione")
+DIREZIONE = ("direzione@arcade.invalid", "Account", "Direzione")
 
 
 def impronta(password):
@@ -32,7 +32,7 @@ def impronta(password):
 
 
 def nuova_password():
-    return os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(12)
+    return os.environ.get("PRESENTAZIONE_PASSWORD") or secrets.token_urlsafe(12)
 
 
 def main():

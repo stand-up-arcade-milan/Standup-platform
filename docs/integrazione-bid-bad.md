@@ -83,9 +83,9 @@ Avvio normale:
 
 La Vite dev server inoltra /api e /actuator al backend attraverso la rete interna Compose. BAD che esegue Postman direttamente usa invece l'URL API locale del proprio PC e il token sintetico previsto dall'ambiente di test.
 
-## Demo: un portatile host sulla stessa LAN
+## Presentazione: un portatile host sulla stessa LAN
 
-Per una demo in presenza scegliamo un portatile come host temporaneo. Il portatile deve restare acceso e collegato alla rete; se va in sospensione, gli altri perdono l'accesso. Verificare che il Wi-Fi consenta il traffico tra dispositivi: alcune reti scolastiche isolano i client. Il database rimane privato all'host e i membri accedono tramite browser o client API.
+Per la presentazione scegliamo un portatile come host temporaneo. Il portatile deve restare acceso e collegato alla rete; se va in sospensione, gli altri perdono l'accesso. Verificare che il Wi-Fi consenta il traffico tra dispositivi: alcune reti scolastiche isolano i client. Il database rimane privato all'host e i membri accedono tramite browser o client API.
 
 1. Copiare demo.env.example in .env.demo, ignorato da Git.
 2. Impostare API_BIND_ADDRESS e WEB_BIND_ADDRESS all'IPv4 privato del portatile host, rilevabile con ipconfig. Lasciare PostgreSQL legato a 127.0.0.1.
@@ -96,7 +96,7 @@ Per una demo in presenza scegliamo un portatile come host temporaneo. Il portati
 
 5. Gli altri membri aprono http://IP-LAN-HOST:5173. Un client Postman sulla stessa rete usa http://IP-LAN-HOST:8080/api/v1. Il browser parla al frontend e Vite inoltra le richieste al backend sulla rete Compose.
 6. Consentire le porte 5173 e 8080 solo sul profilo Windows Firewall Privato e sulla rete della demo. Non pubblicare PostgreSQL, non configurare port forwarding sul router e usare dati sintetici.
-7. A demo conclusa:
+7. A presentazione conclusa:
 
        docker compose --project-name standup-demo --env-file .env.demo down
 

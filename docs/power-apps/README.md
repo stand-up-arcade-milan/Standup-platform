@@ -17,14 +17,14 @@ Se cambia il contratto, si rigenera il file e si aggiorna il connettore.
 
 ## Gateway dati locale
 
-L'API gira con Docker Compose sul portatile che fa da host della demo, mentre Power Apps gira nel cloud Microsoft e non raggiunge un indirizzo locale. Il ponte è il gateway dati locale, installato sullo stesso portatile e collegato con l'account del tenant scolastico. Il portatile deve restare acceso, con Docker avviato, per tutta la demo.
+L'API gira con Docker Compose sul portatile che fa da host durante la presentazione, mentre Power Apps gira nel cloud Microsoft e non raggiunge un indirizzo locale. Il ponte è il gateway dati locale, installato sullo stesso portatile e collegato con l'account del tenant scolastico. Il portatile deve restare acceso, con Docker avviato, per tutta la presentazione.
 
 ## Accesso
 
-Un solo login per tutti i ruoli. Gli account di prova si creano sul database della demo:
+Un solo login per tutti i ruoli. Gli account di prova si creano sul database del portatile host:
 
 ```bash
-python scripts/demo/crea_account_demo.py --dsn postgresql://arcade_admin:PASSWORD@localhost:5432/arcade
+python scripts/presentazione/crea_account.py --dsn postgresql://arcade_admin:PASSWORD@localhost:5432/arcade
 ```
 
 Lo script stampa email e password di Staff, Commerciale, Amministratore e Direzione.
@@ -56,6 +56,6 @@ Il token dura poco: se un'azione risponde 401, si rifà il login.
 | Cruscotti e KPI | Direzione | `GetKpiDirezione`, `GetKpiAffluenza`, `GetKpiStand`, `GetKpiEspositore`, `GetKpiLeadMagnet`, `GetMappa` |
 | Amministrazione | Amministratore | `CreateAvviso`, `UpdateAvviso`, `PutEdizione`, `UpdateParametriEdizione`, `ListAuditEvents` |
 
-Le azioni pubbliche (`ListEdizioni`, `ListPadiglioni`, `ListEspositori`, `GetMappa`, `ListLeadMagnet`) non chiedono il token. Pedane, sensori AI e peso (`CreateConteggioPedana`, `CreateConteggioSensoreAi`, `CreateRilevazionePeso`) sono dei dispositivi e nella demo li alimenta il simulatore `scripts/dati/simula_giornata.py`, non l'app.
+Le azioni pubbliche (`ListEdizioni`, `ListPadiglioni`, `ListEspositori`, `GetMappa`, `ListLeadMagnet`) non chiedono il token. Pedane, sensori AI e peso (`CreateConteggioPedana`, `CreateConteggioSensoreAi`, `CreateRilevazionePeso`) sono dei dispositivi e durante la presentazione li alimenta il simulatore `scripts/dati/simula_giornata.py`, non l'app.
 
 I nomi dei campi, gli stati ammessi e gli errori sono quelli di `docs/openapi.yaml`.
