@@ -1,54 +1,60 @@
-# Connettore Power Apps
+# Collegare la Power App al backend
 
-`arcade-milano.swagger.json` è il connettore personalizzato che collega le app Power Apps al backend. Contiene le 59 operazioni del contratto API. Power Apps importa solo OpenAPI 2.0, per questo il file si genera da `docs/openapi.yaml`:
+## Come funziona, in breve
 
-```bash
-python scripts/powerapps/genera_connettore.py --host localhost:8080 --scheme http
-```
+- **La Power App** vive nel cloud Microsoft, non sul computer di chi la costruisce.
+- **Il backend** (API e database) gira con Docker sul portatile host.
+- Il cloud non vede il portatile. Il ponte è il **gateway dati locale**, un programma Microsoft installato sul portatile host.
+- **Il connettore** (`arcade-milano.swagger.json`) dice a Power Apps quali azioni può chiedere al backend: login, pratiche, scansioni, varchi, KPI.
 
-Se cambia il contratto, si rigenera il file e si aggiorna il connettore.
+Percorso di ogni richiesta: Power App → connettore → gateway → API sul portatile → database.
 
-## Importazione
+## Parte 1. Sul portatile host (BID)
 
-1. Power Apps → **Connettori personalizzati** → **Nuovo connettore personalizzato** → **Importa un file OpenAPI**. Nome: `ArcadeMilano`.
-2. **Generale**: spuntare **Connetti tramite gateway dati locale**. Host `localhost:8080`, URL di base `/api/v1`.
-3. **Sicurezza**: **Nessuna autenticazione**. Il token si passa azione per azione, come spiegato sotto.
-4. **Crea connettore**, poi **Test** → nuova connessione scegliendo il gateway → prova `GetSystemHealth`.
+1. **Avvia il backend.** Nella cartella della repo: `git pull`, poi `docker compose up -d`. Controlla che http://localhost:8080/api/v1/health risponda `"status":"UP"`.
+2. **Crea gli account.** `python scripts/presentazione/crea_account.py --dsn postgresql://arcade_admin:PASSWORD@localhost:5432/arcade`. Lo script stampa email e password di Staff, Commerciale, Amministratore e Direzione: passale al gruppo a parte, non per email.
+3. **Installa il gateway.** Cerca "on-premises data gateway download" sul sito Microsoft e scarica la versione **standard**, non la "personal mode". Installala.
+4. **Registra il gateway.** Al termine accedi con l'account della scuola (@edu-its.it), scegli "Registra un nuovo gateway", nome `StandUp`, poi una chiave di ripristino da conservare. Prima di confermare controlla che la regione sia la stessa dell'ambiente Power Apps della scuola: se è diversa, "Cambia regione".
+5. **Condividi il gateway.** Su https://admin.powerplatform.microsoft.com, Dati → Gateway dati locali → `StandUp` → Gestisci utenti: aggiungi chi costruisce l'app, con il permesso di utilizzo.
+6. **Durante la presentazione** il portatile resta acceso, in carica, con Docker avviato e senza sospensione.
 
-## Gateway dati locale
+## Parte 2. In Power Apps (chi costruisce l'app)
 
-L'API gira con Docker Compose sul portatile che fa da host durante la presentazione, mentre Power Apps gira nel cloud Microsoft e non raggiunge un indirizzo locale. Il ponte è il gateway dati locale, installato sullo stesso portatile e collegato con l'account del tenant scolastico. Il portatile deve restare acceso, con Docker avviato, per tutta la presentazione.
+### Importare il connettore (una volta sola)
 
-## Accesso
+1. Apri https://make.powerapps.com con l'account della scuola e controlla in alto a destra di essere nell'ambiente dove c'è l'app.
+2. Menu a sinistra: **Altro → Connettori personalizzati** (oppure Dati → Connettori personalizzati).
+3. **+ Nuovo connettore personalizzato → Importa un file OpenAPI.** Nome `ArcadeMilano`, scegli `arcade-milano.swagger.json`, Continua.
+4. Scheda **Generale**: spunta **Connetti tramite gateway dati locale**. Schema `HTTP`, host `localhost:8080`, URL di base `/api/v1`.
+5. Scheda **Sicurezza**: tipo di autenticazione **Nessuna autenticazione**.
+6. In alto: **Crea connettore**. Il resto (Definizione, Codice) non va toccato.
 
-Un solo login per tutti i ruoli. Gli account di prova si creano sul database del portatile host:
+### Provare il collegamento
 
-```bash
-python scripts/presentazione/crea_account.py --dsn postgresql://arcade_admin:PASSWORD@localhost:5432/arcade
-```
+1. Scheda **Test → + Nuova connessione**. Scegli il gateway `StandUp`. Se chiede un tipo di autenticazione, scegli **Anonimo**.
+2. Torna su Test, scegli l'azione `GetSystemHealth` e premi **Testa operazione**. Se la risposta contiene `"status": "UP"`, il collegamento funziona.
 
-Lo script stampa email e password di Staff, Commerciale, Amministratore e Direzione.
+### Usarlo nell'app
 
-Nell'app, al pulsante di accesso:
+1. Apri l'app in modifica → **Dati → Aggiungi dati** → cerca `ArcadeMilano` → scegli la connessione appena creata.
+2. Nella schermata di accesso, due caselle di testo (`txtEmail`, `txtPassword`) e un pulsante. Nella proprietà **OnSelect** del pulsante:
 
-```powerfx
-Set(
-    gblToken,
-    "Bearer " & ArcadeMilano.Login({ email: txtEmail.Text, password: txtPassword.Text }).accessToken
-)
-```
+   ```powerfx
+   Set(gblToken, "Bearer " & ArcadeMilano.Login({ email: txtEmail.Text, password: txtPassword.Text }).accessToken);
+   Navigate(scrHome)
+   ```
 
-Le azioni protette chiedono il token come primo argomento:
+3. In ogni azione protetta il primo argomento è `gblToken`. Per esempio, nella proprietà **Items** di una raccolta:
 
-```powerfx
-ClearCollect(colPratiche, ArcadeMilano.ListPratiche(gblToken, { stato: "BOZZA" }).items)
-```
+   ```powerfx
+   ArcadeMilano.ListPratiche(gblToken, { stato: "BOZZA" }).items
+   ```
 
-Il token dura poco: se un'azione risponde 401, si rifà il login.
+4. Le azioni pubbliche non vogliono il token: `ArcadeMilano.ListEdizioni().items`.
 
-## Azioni per area
+## Quale azione per quale schermata
 
-| Area | Ruolo | Azioni |
+| Parte dell'app | Account con cui entrare | Azioni |
 | --- | --- | --- |
 | Back office commerciale | Commerciale | `ListRichiesteCommerciali`, `ListPratiche`, `GetPratica`, `CreatePratica`, `UpdatePratica`, `UpdateStatoPratica`, `GenerateOfferta`, `ListDocumentiPratica`, `DownloadDocumentoPratica`, `AddAcconto`, `CreateRinnovo`, `ListListino`, `ListStand`, `CreateLeadMagnet` |
 | Scansione agli stand | Staff | `ListLeadMagnet`, `ListStand`, `CreateScansione` |
@@ -56,6 +62,22 @@ Il token dura poco: se un'azione risponde 401, si rifà il login.
 | Cruscotti e KPI | Direzione | `GetKpiDirezione`, `GetKpiAffluenza`, `GetKpiStand`, `GetKpiEspositore`, `GetKpiLeadMagnet`, `GetMappa` |
 | Amministrazione | Amministratore | `CreateAvviso`, `UpdateAvviso`, `PutEdizione`, `UpdateParametriEdizione`, `ListAuditEvents` |
 
-Le azioni pubbliche (`ListEdizioni`, `ListPadiglioni`, `ListEspositori`, `GetMappa`, `ListLeadMagnet`) non chiedono il token. Pedane, sensori AI e peso (`CreateConteggioPedana`, `CreateConteggioSensoreAi`, `CreateRilevazionePeso`) sono dei dispositivi e durante la presentazione li alimenta il simulatore `scripts/dati/simula_giornata.py`, non l'app.
+Pedane, sensori AI e peso non passano dall'app: durante la presentazione li alimenta il simulatore `scripts/dati/simula_giornata.py`.
 
-I nomi dei campi, gli stati ammessi e gli errori sono quelli di `docs/openapi.yaml`.
+## Se qualcosa non va
+
+| Cosa succede | Cosa fare |
+| --- | --- |
+| Creando la connessione il gateway non compare | Il gateway non è stato condiviso (Parte 1, punto 5), oppure è in un'altra regione |
+| Il test dà errore di connessione | Sul portatile host Docker è spento, il portatile è in sospensione o il servizio del gateway è fermo |
+| Un'azione risponde 401 | Token scaduto o mancante: rifare il login |
+| Un'azione risponde 403 | Account con il ruolo sbagliato per quell'azione: vedi la tabella sopra |
+| Un'azione risponde 400 | Manca un campo obbligatorio o ha un valore non ammesso: nomi e valori sono in `docs/openapi.yaml` |
+
+## Dopo la presentazione
+
+Esportare l'app da Power Apps → **Soluzioni** → seleziona la soluzione → **Esporta**, e mettere il `.zip` nella repository in `powerplatform/`.
+
+## Rigenerare il connettore
+
+Se cambia il contratto API: `python scripts/powerapps/genera_connettore.py`, poi in Power Apps si apre il connettore e si sostituisce il file con **Aggiorna da OpenAPI**.
