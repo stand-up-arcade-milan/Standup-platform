@@ -14,7 +14,7 @@
 --
 -- Totale fiera: 6.000 x 3 padiglioni = 18.000.
 -- Provvisoria: da sostituire con la capienza autorizzata della sede quando disponibile
--- (vedi docs/decisioni-da-confermare.md).
+-- (vedi docs/decisioni-del-team.md).
 
 SET search_path TO arcade;
 

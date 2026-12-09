@@ -22,7 +22,7 @@ const NAV: NavItem[] = [
   { to: '/operativita', label: 'Operatività evento', roles: ['STAFF', 'DIREZIONE', 'AMMINISTRATORE'] },
   { to: '/commerciale', label: 'Commerciale', roles: ['COMMERCIALE', 'AMMINISTRATORE'] },
   { to: '/espositore', label: 'Area espositore', roles: ['ESPOSITORE', 'AMMINISTRATORE'] },
-  { to: '/scansione', label: 'Scansione stand', roles: ['STAFF', 'ESPOSITORE', 'AMMINISTRATORE'] },
+  { to: '/scansione', label: 'Scansione stand', roles: ['STAFF', 'ESPOSITORE'] },
   { to: '/accessi', label: 'Varchi', roles: ['STAFF', 'DIREZIONE', 'AMMINISTRATORE'] },
   { to: '/report', label: 'Report', roles: ['DIREZIONE', 'AMMINISTRATORE', 'COMMERCIALE'] },
 ]
@@ -47,7 +47,7 @@ function Shell() {
       <header className="topbar">
         <div>
           <p className="eyebrow">ARCADE MILANO &middot; PIATTAFORMA</p>
-          <h1><span className="brand-mark">S</span>Stand up</h1>
+          <h1><span className="brand-mark">S</span>Stand Up</h1>
         </div>
         <nav aria-label="Navigazione principale">
           <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>

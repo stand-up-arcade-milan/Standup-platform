@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { PasswordInput } from './PasswordInput';
 import { useAuth } from './AuthProvider';
 
 export type LoginFormProps = {
@@ -43,8 +44,7 @@ export function LoginForm({
 
       <label>
         Password
-        <input
-          type="password"
+        <PasswordInput
           autoComplete="current-password"
           required
           value={password}
@@ -156,8 +156,7 @@ export function ResetForm() {
 
       <label>
         Nuova password
-        <input
-          type="password"
+        <PasswordInput
           required
           minLength={12}
           autoComplete="new-password"

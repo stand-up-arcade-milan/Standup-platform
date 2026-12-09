@@ -1,6 +1,8 @@
 const base = '/api/v1'
-const exhibitorTokenKey = 'standup.exhibitor.token'
-const internalTokenKey = 'standup.internal.token'
+// Una sola sessione per tutte le schermate: il token rilasciato da /accesso vale per ogni ruolo.
+// Il parametro kind resta per compatibilità con le chiamate esistenti, ma punta sempre alla stessa chiave.
+const sessionTokenKey = 'standup.session.token'
+const legacyTokenKeys = ['standup.exhibitor.token', 'standup.internal.token']
 
 export type ApiProblem = {
   code?: string
@@ -20,19 +22,23 @@ export class ApiError extends Error {
   }
 }
 
-export function saveToken(kind: 'exhibitor' | 'internal', value: string) {
-  sessionStorage.setItem(kind === 'exhibitor' ? exhibitorTokenKey : internalTokenKey, value)
+export type TokenKind = 'exhibitor' | 'internal'
+
+export function saveToken(_kind: TokenKind, value: string) {
+  sessionStorage.setItem(sessionTokenKey, value)
+  for (const key of legacyTokenKeys) sessionStorage.removeItem(key)
 }
 
-export function readToken(kind: 'exhibitor' | 'internal') {
-  return sessionStorage.getItem(kind === 'exhibitor' ? exhibitorTokenKey : internalTokenKey)
+export function readToken(_kind: TokenKind) {
+  return sessionStorage.getItem(sessionTokenKey)
 }
 
-export function clearToken(kind: 'exhibitor' | 'internal') {
-  sessionStorage.removeItem(kind === 'exhibitor' ? exhibitorTokenKey : internalTokenKey)
+export function clearToken(_kind: TokenKind) {
+  sessionStorage.removeItem(sessionTokenKey)
+  for (const key of legacyTokenKeys) sessionStorage.removeItem(key)
 }
 
-export async function api<T>(path: string, options: RequestInit = {}, tokenKind?: 'exhibitor' | 'internal'): Promise<T> {
+export async function api<T>(path: string, options: RequestInit = {}, tokenKind?: TokenKind): Promise<T> {
   const headers = new Headers(options.headers)
   if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   const token = tokenKind ? readToken(tokenKind) : null
@@ -45,7 +51,7 @@ export async function api<T>(path: string, options: RequestInit = {}, tokenKind?
   return body as T
 }
 
-export async function downloadFile(path: string, filename: string, tokenKind: 'exhibitor' | 'internal') {
+export async function downloadFile(path: string, filename: string, tokenKind: TokenKind) {
   const headers = new Headers()
   const token = readToken(tokenKind)
   if (token) headers.set('Authorization', `Bearer ${token}`)

@@ -36,8 +36,8 @@ Le route KPI accettano `edizione`, `dal`, `al` e, dove applicabile, `padiglione`
 
 Non presentare come zero un intervallo senza misurazioni. Non sommare le letture di diversi sensori come persone uniche. Le formule di permanenza, conversione, saturazione, costo per contatto/MQL e ricavo per metro quadro restano di BAD e devono riportare la versione formula concordata.
 
-## Decisioni provvisorie
+## Decisioni
 
 - La proiezione oraria preferisce i dati scanner granulari quando esistono fonti storiche sovrapposte, dichiarando la scelta nel flag.
 - La tabella dei report commerciali espone gli importi firmati storici e i pagamenti effettivamente registrati, senza inferenze su importi mancanti.
-- L'allineamento dei codici KPI e delle definizioni tra BID e BAD resta soggetto alla revisione del contratto API; il report non assegna nuove formule.
+- Codici e definizioni dei KPI seguono [decisioni-del-team.md](decisioni-del-team.md); il report non assegna nuove formule.

@@ -1,12 +1,12 @@
 <div align="center">
 
-![Stand up presenta ARCADE Milano 2026](docs/assets/arcade-banner.svg)
+![Stand Up presenta ARCADE Milano 2026](docs/assets/arcade-banner.svg)
 
 Piattaforma integrata per coordinare espositori, vendite, operatività e risultati tra le edizioni dell’evento.
 
-**Team Stand up** · ARCADE Milano · 2026
+**Team Stand Up** · ARCADE Milano · 2026
 
-[Panoramica](#panoramica) · [Architettura](#architettura) · [Utenti](#ruoli-e-visibilita) · [KPI](#indicatori) · [Roadmap](#roadmap) · [Gruppo](#gruppo) · [Metodo GitHub](#metodo) · [Identità visiva](#identita-visiva) · [Blueprint digitale](docs/blueprint-digitale.md) · [Frontend](docs/frontend-portale.md) · [Schede schermate](docs/schermate/README.md) · [CI/CD](docs/ci-cd.md) · [Requisiti MVP](docs/requisiti-mvp.md) · [Modello ER](docs/modello-er.md) | [Integrazione BID-BAD](docs/integrazione-bid-bad.md) | [Trattamento dati](docs/trattamento-dati-ricevuti.md)
+[Panoramica](#panoramica) · [Architettura](#architettura) · [Utenti](#ruoli-e-visibilita) · [KPI](#indicatori) · [Roadmap](#roadmap) · [Gruppo](#gruppo) · [Metodo GitHub](#metodo) · [Identità visiva](#identita-visiva) · [Blueprint digitale](docs/blueprint-digitale.md) · [Frontend](docs/frontend-portale.md) · [Schede schermate](docs/schermate/README.md) · [CI/CD](docs/ci-cd.md) · [Requisiti MVP](docs/requisiti-mvp.md) · [Modello ER](docs/modello-er.md) | [Integrazione BID-BAD](docs/integrazione-bid-bad.md) | [Connettore Power Apps](docs/power-apps/README.md) | [Trattamento dati](docs/trattamento-dati-ricevuti.md)
 
 </div>
 
@@ -402,7 +402,7 @@ Dal kickoff del 16 ottobre alla presentazione finale dell'11 dicembre 2026, in c
 
 ```mermaid
 gantt
-    title Stand up · ARCADE Milano, piano di progetto 2026
+    title Stand Up · ARCADE Milano, piano di progetto 2026
     dateFormat YYYY-MM-DD
     axisFormat %d %b
 
@@ -461,7 +461,7 @@ Ogni attività ha una issue nel [GitHub Project](https://github.com/orgs/stand-u
 - **Riconciliazione dei numeri** tra Power BI, cruscotto e portale entro il 14 dicembre, prima dei test finali.
 
 <a id="gruppo"></a>
-## Gruppo Stand up
+## Gruppo Stand Up
 
 Il team è organizzato nelle aree BID e BAD, più alcune responsabilità trasversali. La ripartizione descrive i filoni di lavoro, non assegna ancora i singoli membri: le attività verranno concordate e aggiornate nel GitHub Project. Una persona può coprire più ruoli, ma le responsabilità restano esplicite anche quando sono accorpate.
 
@@ -557,7 +557,7 @@ Branch di lavoro:
 <a id="identita-visiva"></a>
 ## Identità visiva
 
-La palette ufficiale di Stand up combina un fondo scuro con accenti luminosi e un colore secondario ispirato al palco e alla cultura arcade.
+La palette ufficiale di Stand Up combina un fondo scuro con accenti luminosi e un colore secondario ispirato al palco e alla cultura arcade.
 
 Codici ed esportazioni: [palette colori](docs/palette-colori.md).
 

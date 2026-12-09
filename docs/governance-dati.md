@@ -1,6 +1,6 @@
 # Governance dei dati
 
-Come il team **Stand up** gestisce i dati, in quattro fasi. Il dettaglio delle sorgenti e delle esclusioni è in [Trattamento dei dati ricevuti](trattamento-dati-ricevuti.md); lo scambio tecnico tra i gruppi è in [Integrazione BID-BAD e ambienti](integrazione-bid-bad.md). Ogni fase indica che cosa è stato fatto e dove si trova.
+Come il team **Stand Up** gestisce i dati, in quattro fasi. Il dettaglio delle sorgenti e delle esclusioni è in [Trattamento dei dati ricevuti](trattamento-dati-ricevuti.md); lo scambio tecnico tra i gruppi è in [Integrazione BID-BAD e ambienti](integrazione-bid-bad.md). Ogni fase indica che cosa è stato fatto e dove si trova.
 
 ## 1. Audit e mappa
 
@@ -60,9 +60,6 @@ La verifica RLS è stata eseguita su un database di test sintetico. Il database 
 | Le fasce stand mancanti non si inventano | Sono dato reale: scanner spento o dato perso |
 | Migrazioni numerate `V001__nome.sql` | Il nome è compatibile con Flyway, usato da Spring Boot |
 
-## Da chiarire con il cliente
+## Casi anomali
 
-- Orario di registrazione dei biglietti: 10.846 risultano registrati dopo il primo ingresso.
-- Regola dello sconto EARLY10 durante la fiera e a che cosa servono SCUOLA e STUDENTI.
-- Il picco di 912 scansioni di P1-A02 il 19/12 alle 08:00.
-- Superficie degli stand, costi e contratti: non presenti nei dati.
+Le scelte su orari di registrazione, sconto EARLY10, codici SCUOLA e STUDENTI e picco di P1-A02 sono in [decisioni-del-team.md](decisioni-del-team.md). Superficie degli stand, listino e contratti arrivano dalla fonte commerciale importata a parte.

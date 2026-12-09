@@ -1,6 +1,6 @@
 # Palette colori
 
-Palette ufficiale di Stand up, usata nei documenti e nei mockup del progetto.
+Palette ufficiale di Stand Up, usata nei documenti e nei mockup del progetto.
 
 | Colore | HEX | RGB |
 | --- | --- | --- |

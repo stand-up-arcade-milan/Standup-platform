@@ -11,12 +11,9 @@ info:
     - BAD calcola e pubblica gli indicatori con PUT /integrazioni/bad/kpi/{batchId}.
     - BID valida e conserva il risultato; i client leggono gli indicatori da GET /kpi/....
 
-    Le route /bi/dati e /integrazioni/bad sono la proposta di integrazione da concordare
-    con BAD. Il backend Spring Boot implementa le operazioni descritte qui; restano da
-    confermare con BID e BAD le dimensioni degli export e i ruoli dei client aziendali.
-    Le viste SQL V003 e V007 contengono calcoli già abbozzati: prima di usarle come KPI
-    ufficiali, BID e BAD devono confermare formula, proprietario e versione per evitare
-    di calcolare lo stesso indicatore in due punti.
+    Le route /bi/dati e /integrazioni/bad sono il contratto di integrazione con BAD,
+    implementato dal backend Spring Boot. Le formule dei KPI sono di BAD: le viste SQL
+    V003 e V007 servono i fatti di partenza, non calcolano gli indicatori ufficiali.
 servers:
   - url: /api/v1
     description: API locale o ambiente applicativo
@@ -1592,7 +1589,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Token dell'account aziendale per Direzione, Commerciale, Staff e Amministratore. Issuer Entra ID o simulatore di demo da confermare.
+      description: Token dell'account aziendale per Direzione, Commerciale, Staff e Amministratore. Nella demo è emesso dal login con email e password; in produzione da un provider OIDC configurato.
     deviceBearer:
       type: http
       scheme: bearer

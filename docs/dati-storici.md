@@ -1,6 +1,6 @@
 # Dati storici 2024 e 2025
 
-Documento di lavoro del team **Stand up**. Descrive i dati delle due edizioni precedenti di ARCADE Milano, che cosa permettono di calcolare, che cosa manca e come importarli. Lo schema è nelle [migrazioni](../database/migrations), la governance dei dati in [`governance-dati.md`](governance-dati.md).
+Documento di lavoro del team **Stand Up**. Descrive i dati delle due edizioni precedenti di ARCADE Milano, che cosa permettono di calcolare, che cosa manca e come importarli. Lo schema è nelle [migrazioni](../database/migrations), la governance dei dati in [`governance-dati.md`](governance-dati.md).
 
 Torna al [README](../README.md) · [Blueprint digitale](blueprint-digitale.md)
 
@@ -124,9 +124,9 @@ Il cliente preferisce proposte già complete, quindi per ogni vuoto c'è una sce
 
 I 2.787 biglietti mai passati ai varchi sono veri no-show e restano nei dati. I valori NON_DICHIARATO per provincia e fascia d'età restano tali, e non si inventano.
 
-### Scelte di partenza per i punti da chiarire
+### Decisioni sui casi anomali
 
-| Punto | Scelta proposta |
+| Caso | Decisione |
 | --- | --- |
 | Orario di acquisto dopo l'ingresso | Considerarlo orario di registrazione e non usarlo per le analisi orarie delle vendite |
 | Picco di P1-A02 | Escluderlo dai KPI e tenerlo nel registro |

@@ -47,7 +47,7 @@ Dopo l'invio, BAD può verificare i numeri con GET /api/v1/kpi/direzione, /afflu
 
 ## Definizioni KPI da allineare
 
-L'issue GitHub #10 resta il punto di revisione BID–BAD. Prima di considerare i numeri ufficiali concordare per ciascun codice: definizione e unità, popolazione inclusa, finestra temporale e fuso, dimensioni ammesse, fonti, esclusioni, regole null/zero, comportamento per dati simulati e versione formula. In particolare restano da rendere espliciti visitatori unici rispetto agli ingressi, persone fermate e conversione, costo per contatto rispetto a costo per MQL, interesse pubblico, saturazione e ricavo per metro quadro.
+Le definizioni dei KPI concordate tra BID e BAD (MQL, costo per MQL, picco, presenze dal peso) sono in [decisioni-del-team.md](decisioni-del-team.md). Per ogni codice BAD dichiara nel lotto unità, finestra temporale, fonti, qualità, dati simulati e versione della formula.
 
 ## Errori e retry
 
@@ -83,9 +83,9 @@ Avvio normale:
 
 La Vite dev server inoltra /api e /actuator al backend attraverso la rete interna Compose. BAD che esegue Postman direttamente usa invece l'URL API locale del proprio PC e il token sintetico previsto dall'ambiente di test.
 
-## Demo: un portatile host sulla stessa LAN
+## Presentazione: un portatile host sulla stessa LAN
 
-Per una demo in presenza scegliamo un portatile come host temporaneo. Il portatile deve restare acceso e collegato alla rete; se va in sospensione, gli altri perdono l'accesso. Verificare che il Wi-Fi consenta il traffico tra dispositivi: alcune reti scolastiche isolano i client. Il database rimane privato all'host e i membri accedono tramite browser o client API.
+Per la presentazione scegliamo un portatile come host temporaneo. Il portatile deve restare acceso e collegato alla rete; se va in sospensione, gli altri perdono l'accesso. Verificare che il Wi-Fi consenta il traffico tra dispositivi: alcune reti scolastiche isolano i client. Il database rimane privato all'host e i membri accedono tramite browser o client API.
 
 1. Copiare demo.env.example in .env.demo, ignorato da Git.
 2. Impostare API_BIND_ADDRESS e WEB_BIND_ADDRESS all'IPv4 privato del portatile host, rilevabile con ipconfig. Lasciare PostgreSQL legato a 127.0.0.1.
@@ -96,7 +96,7 @@ Per una demo in presenza scegliamo un portatile come host temporaneo. Il portati
 
 5. Gli altri membri aprono http://IP-LAN-HOST:5173. Un client Postman sulla stessa rete usa http://IP-LAN-HOST:8080/api/v1. Il browser parla al frontend e Vite inoltra le richieste al backend sulla rete Compose.
 6. Consentire le porte 5173 e 8080 solo sul profilo Windows Firewall Privato e sulla rete della demo. Non pubblicare PostgreSQL, non configurare port forwarding sul router e usare dati sintetici.
-7. A demo conclusa:
+7. A presentazione conclusa:
 
        docker compose --project-name standup-demo --env-file .env.demo down
 
@@ -108,6 +108,6 @@ L'host espone l'API a dispositivi della LAN. Il firewall deve limitare l'accesso
 
 La rete Wi-Fi condivisa permette ai laptop di raggiungere l'host, ma non instrada automaticamente il traffico dei servizi Microsoft cloud verso il suo indirizzo privato. I custom connector possono descrivere l'API tramite OpenAPI o Postman; per API private Microsoft documenta il gateway dati locale. Per Power BI Service il gateway può servire anche all'aggiornamento dei report che usano connettori custom.
 
-Il tenant scolastico, le licenze, i permessi amministrativi, il gateway disponibile e l'autenticazione compatibile non sono verificati. Quindi la demo via Power Apps/Power Automate/Power BI cloud resta subordinata a una prova con l'amministratore del tenant. Se non è disponibile un gateway autorizzato, mostrare React e Postman sulla LAN e non rendere pubblica l'API per aggirare il vincolo.
+Il connettore pronto da importare, il gateway e il login dall'app sono descritti in [power-apps/README.md](power-apps/README.md). L'API non si rende pubblica: Power Apps la raggiunge solo tramite il gateway dati locale installato sul portatile host.
 
 Riferimenti Microsoft: [custom connector e API private](https://learn.microsoft.com/en-us/connectors/custom-connectors/), [gateway in Power BI Service per connettori custom](https://learn.microsoft.com/en-us/power-bi/connect-data/service-gateway-custom-connectors).
