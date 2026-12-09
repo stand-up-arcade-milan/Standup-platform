@@ -477,3 +477,11 @@ td small { display: block; margin-top: .23rem; color: #938a99; font-size: .68rem
 textarea { width: 100%; padding: .7rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: #171219; color: var(--paper); font: inherit; resize: vertical; }
 textarea:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px #cbff8c24; }
 @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
+
+/* Campo password con l'occhio per mostrarla o nasconderla */
+.password-field { position: relative; display: block; }
+.password-field input { padding-right: 2.9rem; }
+.password-toggle { position: absolute; top: 50%; right: .35rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; padding: 0; border: 0; border-radius: .45rem; background: transparent; color: var(--muted); cursor: pointer; transform: translateY(-50%); }
+.password-toggle:hover, .password-toggle:focus-visible { color: var(--lime); background: #ffffff10; outline: none; }
+.password-toggle:disabled { cursor: default; opacity: .5; }
+.password-toggle svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

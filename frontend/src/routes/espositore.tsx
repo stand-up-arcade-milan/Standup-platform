@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { api, ApiError, downloadFile, formatDate, formatEuro, query, readToken } from '../services/api'
 import { useAuth } from '../components/AuthProvider'
 import { RequireRole } from '../components/RequireRole'
+import { PasswordInput } from '../components/PasswordInput'
 
 export const Route = createFileRoute('/espositore')({ component: ExhibitorPage })
 
@@ -126,7 +127,7 @@ function ExhibitorPage() {
         <p className="eyebrow">ACCESSO RISERVATO</p><h3>Entra nella tua area</h3><p className="muted">Usa l’account associato al tuo invito espositore.</p>
         {loginNotice && <p className="alert alert--success" role="status">{loginNotice}</p>}
         <label>Email<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
-        <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+        <label>Password<PasswordInput autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
         <button className="button button--lime button--wide" disabled={busyLogin || auth.isLoading}>{busyLogin || auth.isLoading ? 'Accesso…' : 'Accedi'}</button>
         {(messages.login || auth.error) && <p className="alert alert--error" role="alert">{messages.login || auth.error}</p>}
         <button type="button" className="text-button" onClick={() => { setMessages({}); setAuthMode('recovery') }}>Hai dimenticato la password?</button>
@@ -143,7 +144,7 @@ function ExhibitorPage() {
         <p className="eyebrow">NUOVA PASSWORD</p><h3>Reimposta l’accesso</h3><p className="muted">Usa il token monouso ricevuto dall’amministratore o dal servizio email.</p>
         {messages.reset && <p className="alert alert--error" role="alert">{messages.reset}</p>}
         <label>Token di recupero<input required autoComplete="one-time-code" value={recoveryToken} onChange={(event) => setRecoveryToken(event.target.value)} /></label>
-        <label>Nuova password<input type="password" required minLength={12} autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
+        <label>Nuova password<PasswordInput required minLength={12} autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
         <small className="form-note">La password deve contenere almeno 12 caratteri.</small>
         <button className="button button--lime button--wide" disabled={busyRecovery}>{busyRecovery ? 'Aggiornamento…' : 'Imposta password'}</button>
         <button type="button" className="text-button text-button--muted" onClick={() => { setMessages({}); setAuthMode('login') }}>Torna all’accesso</button>
