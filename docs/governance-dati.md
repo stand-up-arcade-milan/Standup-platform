@@ -1,6 +1,6 @@
 # Governance dei dati
 
-Come il team **Stand up** gestisce i dati, in quattro fasi. Il dettaglio delle sorgenti e delle esclusioni è in [Trattamento dei dati ricevuti](trattamento-dati-ricevuti.md); lo scambio tecnico tra i gruppi è in [Integrazione BID-BAD e ambienti](integrazione-bid-bad.md). Ogni fase indica che cosa è stato fatto e dove si trova.
+Come il team **Stand Up** gestisce i dati, in quattro fasi. Il dettaglio delle sorgenti e delle esclusioni è in [Trattamento dei dati ricevuti](trattamento-dati-ricevuti.md); lo scambio tecnico tra i gruppi è in [Integrazione BID-BAD e ambienti](integrazione-bid-bad.md). Ogni fase indica che cosa è stato fatto e dove si trova.
 
 ## 1. Audit e mappa
 

@@ -1,6 +1,6 @@
 # Dati storici 2024 e 2025
 
-Documento di lavoro del team **Stand up**. Descrive i dati delle due edizioni precedenti di ARCADE Milano, che cosa permettono di calcolare, che cosa manca e come importarli. Lo schema è nelle [migrazioni](../database/migrations), la governance dei dati in [`governance-dati.md`](governance-dati.md).
+Documento di lavoro del team **Stand Up**. Descrive i dati delle due edizioni precedenti di ARCADE Milano, che cosa permettono di calcolare, che cosa manca e come importarli. Lo schema è nelle [migrazioni](../database/migrations), la governance dei dati in [`governance-dati.md`](governance-dati.md).
 
 Torna al [README](../README.md) · [Blueprint digitale](blueprint-digitale.md)
 

@@ -1,6 +1,6 @@
 # Decisioni del team
 
-Scelte prese dal team Stand up dove i dati o il brief non davano una risposta. Ogni voce indica dove la decisione è applicata.
+Scelte prese dal team Stand Up dove i dati o il brief non davano una risposta. Ogni voce indica dove la decisione è applicata.
 
 ## Edizione 2026
 

@@ -1,6 +1,6 @@
 # Requisiti e perimetro dell'MVP
 
-Documento di lavoro del team **Stand up** per ARCADE Milano 2026. Chiude l'issue #1: fissa utenti, ruoli, flussi, dati e criteri di accettazione dell'MVP. Dove serviva una scelta, la scelta è già fatta e si cambia con un parametro.
+Documento di lavoro del team **Stand Up** per ARCADE Milano 2026. Chiude l'issue #1: fissa utenti, ruoli, flussi, dati e criteri di accettazione dell'MVP. Dove serviva una scelta, la scelta è già fatta e si cambia con un parametro.
 
 Torna al [README](../README.md) · [Blueprint digitale](blueprint-digitale.md) · [Dati storici](dati-storici.md) · [Portale web](frontend-portale.md) · [Contratto API](openapi.yaml)
 

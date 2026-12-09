@@ -168,9 +168,6 @@ function HomePage() {
           )}
       </section>
 
-      <p className="footnote">
-        I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link>.
-      </p>
     </section>
   )
 }

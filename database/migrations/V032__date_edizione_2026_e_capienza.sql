@@ -1,4 +1,4 @@
--- V032: date dell'edizione 2026 e capienza dei padiglioni come decisioni del team Stand up.
+-- V032: date dell'edizione 2026 e capienza dei padiglioni come decisioni del team Stand Up.
 --
 -- Date: le edizioni storiche si tengono venerdì, sabato e domenica del weekend
 -- prima di Natale (20-22 dicembre 2024, 19-21 dicembre 2025). Il 2026 segue la

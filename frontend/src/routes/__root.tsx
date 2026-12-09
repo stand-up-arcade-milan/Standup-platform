@@ -47,7 +47,7 @@ function Shell() {
       <header className="topbar">
         <div>
           <p className="eyebrow">ARCADE MILANO &middot; PIATTAFORMA</p>
-          <h1><span className="brand-mark">S</span>Stand up</h1>
+          <h1><span className="brand-mark">S</span>Stand Up</h1>
         </div>
         <nav aria-label="Navigazione principale">
           <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>
