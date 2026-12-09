@@ -192,7 +192,7 @@ public class PlatformApiController {
             } else tokens.authenticate(request,"COMMERCIALE","AMMINISTRATORE");
             return;
         }
-        if (path.equals("/accessi")) { tokens.authenticate(request, "DEVICE", "STAFF", "AMMINISTRATORE"); return; }
+        if (path.equals("/accessi")) { tokens.authenticate(request, "DEVICE", "STAFF", "DIREZIONE", "AMMINISTRATORE"); return; }
         if (path.equals("/scansioni")) { tokens.authenticate(request, "DEVICE", "STAFF", "ESPOSITORE"); return; }
         if (path.startsWith("/pedane/") || path.startsWith("/sensori-ai/") || path.equals("/rilevazioni/peso")) { tokens.authenticate(request, "DEVICE"); return; }
         if (path.equals("/lead-magnet") && "GET".equals(method)) {
@@ -289,7 +289,7 @@ public class PlatformApiController {
         int year = edition(r);
         String ownExhibitor=null;
         if(r.getHeader("Authorization")!=null) {
-            Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","STAFF","AMMINISTRATORE","ESPOSITORE");
+            Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","STAFF","DIREZIONE","AMMINISTRATORE","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))) ownExhibitor=String.valueOf(claims.get("idEspositore"));
         }
         return items(db.queryForList("""
@@ -323,7 +323,8 @@ public class PlatformApiController {
         }
         boolean crowd = Boolean.parseBoolean(r.getParameter("includiAffollamento"));
         List<Map<String, Object>> density = crowd ? db.queryForList("SELECT codice,valore,unita,edizione,periodo_dal,periodo_al,dimensioni,fonte,qualita,flag_qualita,stimato,simulato,nota,calcolato_il,formula_versione FROM arcade.v_mappa_affollamento WHERE edizione=? ORDER BY calcolato_il DESC", year) : List.of();
-        return map("edizione", year, "padiglioni", mapAreas, "affollamento", density);
+        List<Map<String, Object>> standHeat = crowd ? db.queryForList("SELECT codice_stand,padiglione,superficie_mq,scansioni,scansioni_per_mq,aggiornato_il,fonti,flag_qualita FROM arcade.v_mappa_calore_stand WHERE edizione=? ORDER BY padiglione,codice_stand", year) : List.of();
+        return map("edizione", year, "padiglioni", mapAreas, "affollamento", density, "caloreStand", standHeat);
     }
 
     private Object espositori(HttpServletRequest r) {
@@ -823,7 +824,7 @@ public class PlatformApiController {
         String reason=null; int people=0; String result="INGRESSO_RIFIUTATO";
         if(ticket==null) reason="BIGLIETTO_NON_VALIDO";
         else if(((Number)ticket.get("anno")).intValue()!=number(b,"edizione")) reason="BIGLIETTO_NON_VALIDO";
-        else if(ticket.get("giorno_valido")!=null && !LocalDate.parse(text(b,"lettoIl").substring(0,10)).equals(ticket.get("giorno_valido") instanceof Date date?date.toLocalDate():LocalDate.parse(String.valueOf(ticket.get("giorno_valido"))))) reason="GIORNO_NON_VALIDO";
+        else if(ticket.get("giorno_valido")!=null && !LocalDate.ofInstant(detectedAt.toInstant(), java.time.ZoneId.of("Europe/Rome")).equals(ticket.get("giorno_valido") instanceof Date date?date.toLocalDate():LocalDate.parse(String.valueOf(ticket.get("giorno_valido"))))) reason="GIORNO_NON_VALIDO";
         else if(db.queryForObject("SELECT count(*) FROM arcade.accesso WHERE codice_biglietto IN (?,?) AND esito='INGRESSO'",Integer.class,fingerprint,code)>0) reason="GIA_USATO";
         else { result="INGRESSO"; people=((Number)ticket.get("quantita")).intValue(); }
         db.update("INSERT INTO arcade.accesso(id_evento,anno,varco,letto_il,codice_biglietto,esito,persone,motivo_rifiuto) VALUES(?,?,?,?,?,?,?,?)",text(b,"eventId"),number(b,"edizione"),text(b,"varco"),detectedAt,fingerprint,result,people,reason);
@@ -953,7 +954,7 @@ public class PlatformApiController {
                   AND (?::text IS NULL OR k.dimensioni->>?=? OR k.dimensioni->>?=?)
                   AND (?::timestamptz IS NULL OR coalesce(k.periodo_al,l.calcolato_il)>=?)
                   AND (?::timestamptz IS NULL OR coalesce(k.periodo_dal,l.calcolato_il)<=?)
-                  AND (?::text IS NULL OR k.dimensioni->>'padiglione'=? )
+                  AND (?::text IS NULL OR coalesce(k.dimensioni->>'padiglione',k.dimensioni->>'area')=? )
                   AND (?::text IS NULL OR ? = ANY(k.fonte))
                 """+codeClause+" ORDER BY k.codice,k.periodo_dal NULLS FIRST",year,filterType,dimensionKey,key,dimensionKey.equals("codiceStand")?"codice_stand":dimensionKey,key,from,from,to,to,pavilion,pavilion,source,source);
         return map("edizione",year,"items",rows);

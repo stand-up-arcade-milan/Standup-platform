@@ -23,6 +23,8 @@ const NAV: NavItem[] = [
   { to: '/commerciale', label: 'Commerciale', roles: ['COMMERCIALE', 'AMMINISTRATORE'] },
   { to: '/espositore', label: 'Area espositore', roles: ['ESPOSITORE', 'AMMINISTRATORE'] },
   { to: '/scansione', label: 'Scansione stand', roles: ['STAFF', 'ESPOSITORE', 'AMMINISTRATORE'] },
+  { to: '/accessi', label: 'Varchi', roles: ['STAFF', 'DIREZIONE', 'AMMINISTRATORE'] },
+  { to: '/report', label: 'Report', roles: ['DIREZIONE', 'AMMINISTRATORE', 'COMMERCIALE'] },
 ]
 
 function RootLayout() {
@@ -48,6 +50,7 @@ function Shell() {
           <h1><span className="brand-mark">S</span>Stand up</h1>
         </div>
         <nav aria-label="Navigazione principale">
+          <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>
           {visible.map((item) => (
             <Link key={item.to} to={item.to} activeProps={{ className: 'active' }}>
               {item.label}

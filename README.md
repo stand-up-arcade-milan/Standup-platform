@@ -575,3 +575,11 @@ Codici ed esportazioni: [palette colori](docs/palette-colori.md).
 SAL 1 risulta chiuso. I dati storici sono stati importati e riconciliati nel database Docker locale; le fonti cliente e il volume non sono inclusi in Git. Il backend implementa le 56 operazioni OpenAPI su 52 percorsi e la UI React implementa le schermate 4, 5 e 6 (`/commerciale`, `/espositore`, `/scansione`). La CI esegue 15 test Java, verifica tutte le operazioni e prova tre flussi integrati a livello API con fixture sintetici. Stato e limiti sono documentati in [stato progetto](docs/stato-progetto.md) e [CI/CD](docs/ci-cd.md).
 
 La consegna complessiva non è ancora chiusa: restano la revisione BID–BAD dei KPI, le applicazioni Power Apps/Power Automate/Power BI, gli adapter per i dispositivi reali, la demo interamente integrata e le decisioni operative/privacy elencate nell’handoff. Le schermate 7–9 sono specifiche senza codice; le schermate 1–3 sono assegnate a `MDL-CNAKE`. Al controllo dell’08/11/2026 GitHub mostra 13 issue chiuse e 28 aperte su 41. I test E2E correnti coprono i flussi API, non una sessione browser o le integrazioni esterne.
+
+## Schermate completate per gli incarichi 7–9
+
+- `/accessi`: verifica ticket al varco, esito e gestione dei motivi di rifiuto (ruoli staff/direzione/amministratore).
+- `/mappa`: ricerca espositori e stand; vista KPI di saturazione per direzione/amministratore.
+- `/report`: filtri per edizione, giornata, padiglione e fonte, metadati KPI e download CSV.
+
+Dettagli, vincoli e piano di verifica: [docs/implementazione-incarichi-7-9.md](docs/implementazione-incarichi-7-9.md).

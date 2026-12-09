@@ -1,6 +1,6 @@
 # Report
 
-**Utenti:** direzione e ruoli autorizzati. **Client:** Power BI o il client report concordato. **Proprietà dei calcoli:** BAD.
+**Utenti:** direzione e ruoli autorizzati. **Client:** React (`/report`) e Power BI. **Proprietà dei calcoli:** BAD.
 
 La struttura funzionale, le sorgenti, i filtri e le regole di riconciliazione sono descritte in [struttura-report.md](../struttura-report.md). I report consumano i KPI restituiti da `/kpi/*` e i fatti BID esposti da `/bi/dati/*`; non replicano le formule BAD.
 
