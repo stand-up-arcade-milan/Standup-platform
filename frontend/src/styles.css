@@ -520,16 +520,39 @@ textarea:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px
   .tendina__pannello { position: static; min-width: 0; box-shadow: none; }
 }
 
-/* Schede delle informazioni pratiche e contatti */
-.info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .85rem; }
-.info-card { display: grid; align-content: start; gap: .3rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--panel); text-decoration: none; transition: border-color .15s, transform .15s; }
-.info-card:hover, .info-card:focus-visible { border-color: var(--lime); outline: none; transform: translateY(-2px); }
-.info-card strong { color: var(--text); font-size: .95rem; }
-.info-card p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
-.info-card__azione { margin-top: .5rem; color: var(--lime); font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+/* Sezione contatti */
 .contatti-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
 .contatti-grid article { display: grid; align-content: start; gap: .45rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--panel); }
 .contatti-grid strong { font-size: .95rem; }
 .contatti-grid p { margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.55; }
 .contatti-grid a { color: var(--lime); font-size: .8rem; font-weight: 700; }
 .espositore-card__stand strong { display: inline; }
+
+/* Le tre colonne portanti: capitello, fusto scanalato e base, in rilievo */
+.home-manifesto { padding-bottom: .5rem; }
+.colonnato { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem, 4vw, 3rem); margin: 2.6rem 0 1.4rem; perspective: 900px; }
+.colonna { display: grid; justify-items: center; margin: 0; transition: transform .25s ease; }
+.colonna:hover { transform: translateY(-6px); }
+.colonna__capitello,
+.colonna__base { width: min(100%, 152px); height: 22px; border-radius: 6px; background:
+    linear-gradient(180deg, #f3edf7 0%, #cfc6d6 38%, #8d8396 100%);
+  box-shadow: 0 10px 22px #00000073; }
+.colonna__capitello { margin-bottom: -4px; }
+.colonna__base { height: 28px; margin-top: -4px; background:
+    linear-gradient(180deg, #a79cb1 0%, #e9e2ef 24%, #b7adc1 62%, #6f6678 100%); }
+.colonna__fusto { position: relative; display: flex; width: min(100%, 118px); height: clamp(230px, 24vw, 320px); overflow: hidden; border-radius: 3px; background:
+    linear-gradient(90deg, #5c5466 0%, #efe9f4 22%, #d8d0e0 50%, #9a90a6 78%, #4d4557 100%);
+  box-shadow: inset 0 0 28px #00000040; }
+/* le scanalature: cinque solchi verticali con la loro ombra */
+.colonna__fusto span { flex: 1; background: linear-gradient(90deg, #00000038 0%, #ffffff00 26%, #ffffff26 52%, #00000026 100%); }
+.colonna__fusto span + span { border-left: 1px solid #00000033; }
+.colonna figcaption { display: grid; gap: .35rem; margin-top: 1.1rem; text-align: center; }
+.colonna figcaption strong { color: var(--lime); font-size: 1rem; letter-spacing: .02em; text-transform: uppercase; }
+.colonna figcaption span { color: var(--muted); font-size: .82rem; line-height: 1.6; }
+.manifesto-claim { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.8rem, 3vw, 2.4rem); margin: 1.6rem 0 0; }
+.manifesto-claim span { color: var(--text); font-size: clamp(1.6rem, 5vw, 2.8rem); font-weight: 900; letter-spacing: -.03em; text-transform: uppercase; }
+.manifesto-claim span:last-child { color: var(--lime); }
+@media (max-width: 760px) {
+  .colonnato { grid-template-columns: 1fr; gap: 2rem; }
+  .colonna__fusto { height: 200px; }
+}

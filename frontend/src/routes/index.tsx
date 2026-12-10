@@ -178,25 +178,35 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="home-section">
-        <p className="eyebrow">INFORMAZIONI PRATICHE</p>
-        <h3>Tutto quello che serve prima di venire</h3>
-        <div className="info-grid">
+      <section className="home-section home-manifesto">
+        <p className="eyebrow">TRE IDENTITÀ</p>
+        <h3>Convention, cultura, fiera</h3>
+        <p className="intro">
+          ARCADE Milano sta in piedi su tre colonne portanti: chi il gioco lo fa vivere,
+          chi lo pubblica e chi lo gioca.
+        </p>
+
+        <div className="colonnato">
           {[
-            { to: '/biglietteria', titolo: 'Biglietti', testo: 'Tariffe e acquisto online' },
-            { to: '/calendario', titolo: 'Giornate e orari', testo: 'I tre giorni dell’edizione' },
-            { to: '/sede', titolo: 'Come arrivare', testo: 'Sede, padiglioni e accessi' },
-            { to: '/mappa', titolo: 'Mappa della fiera', testo: 'Trova stand ed espositori' },
-            { to: '/espositori', titolo: 'Espositori', testo: 'Chi trovi in fiera' },
-            { to: '/registrazione', titolo: 'Registrati', testo: 'Scegli cosa ti interessa' },
-          ].map((voce) => (
-            <Link key={voce.to} to={voce.to} className="info-card">
-              <strong>{voce.titolo}</strong>
-              <p>{voce.testo}</p>
-              <span className="info-card__azione">Scopri</span>
-            </Link>
+            { nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
+            { nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
+            { nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
+          ].map((colonna) => (
+            <figure className="colonna" key={colonna.nome}>
+              <span className="colonna__capitello" aria-hidden="true" />
+              <span className="colonna__fusto" aria-hidden="true">
+                <span /><span /><span /><span /><span />
+              </span>
+              <span className="colonna__base" aria-hidden="true" />
+              <figcaption>
+                <strong>{colonna.nome}</strong>
+                <span>{colonna.testo}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
+
+        <p className="manifesto-claim"><span>Entra</span><span>Scegli</span><span>Gioca</span></p>
       </section>
 
       <section className="home-section">
