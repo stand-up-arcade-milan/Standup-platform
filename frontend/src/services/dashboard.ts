@@ -25,6 +25,8 @@ export async function fetchKpi(edizione: number, dal?: string, al?: string): Pro
   return {
     visitatoriVenduti: byCode.get('visitatori_venduti') ?? null,
     ingressiEffettivi: byCode.get('ingressi_effettivi') ?? null,
+    bigliettiUtilizzati: byCode.get('biglietti_utilizzati') ?? null,
+    personeDaBigliettiUsati: byCode.get('persone_da_biglietti_usati') ?? null,
     piccoPresenza: byCode.get('picco_presenza') ?? null,
     saturazionePct: byCode.get('saturazione_pct') ?? null,
     ricavoPerMq: byCode.get('ricavo_per_mq') ?? null,

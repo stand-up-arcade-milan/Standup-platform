@@ -1056,7 +1056,7 @@ public class PlatformApiController {
         Object raw=b.get("items");
         if(!(raw instanceof List<?> list)||list.isEmpty()) throw new ApiFailure(400,"KPI_VUOTI","Il lotto deve contenere almeno un’osservazione.");
         int year=number(b,"edizione"); Timestamp calculatedAt=timestamp(b,"calcolatoIl"); String formula=text(b,"formulaVersione");
-        Set<String> codes=Set.of("visitatori_venduti","ingressi_effettivi","picco_presenza","saturazione_pct","visitatori_per_mq","ricavo_per_mq","costo_per_contatto","visite_stand","contatti_stand","contatti_per_100_visite","contatti_su_persone_ferme_pct","mql","interesse_pubblico","resa_lead_magnet");
+        Set<String> codes=Set.of("visitatori_venduti","ingressi_effettivi","biglietti_utilizzati","persone_da_biglietti_usati","picco_presenza","saturazione_pct","visitatori_per_mq","ricavo_per_mq","costo_per_contatto","visite_stand","contatti_stand","contatti_per_100_visite","contatti_su_persone_ferme_pct","mql","interesse_pubblico","resa_lead_magnet");
         for(Object object:list) {
             if(!(object instanceof Map<?,?> rawItem)) throw new ApiFailure(400,"KPI_NON_VALIDO","Ogni osservazione deve essere un oggetto KPI.");
             @SuppressWarnings("unchecked") Map<String,Object> item=(Map<String,Object>)rawItem;

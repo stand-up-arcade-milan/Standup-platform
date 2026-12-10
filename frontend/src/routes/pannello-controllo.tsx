@@ -79,8 +79,12 @@ function PannelloControlloPage() {
 
   // Card degli indicatori direzionali, allineate ai codici KPI del contratto API.
   const cards = [
-    { title: 'Visitatori venduti', observation: kpi?.visitatoriVenduti ?? null, icon: <FaUsers />, color: 'lime' as const },
-    { title: 'Ingressi effettivi', observation: kpi?.ingressiEffettivi ?? null, icon: <FaTicket />, color: 'teal' as const },
+    // Tre quantità diverse, tenute separate di proposito: le persone coperte dai
+    // biglietti venduti, le letture valide ai varchi e i biglietti che le hanno generate.
+    { title: 'Persone dai biglietti venduti', observation: kpi?.visitatoriVenduti ?? null, icon: <FaUsers />, color: 'lime' as const },
+    { title: 'Ingressi ai varchi', observation: kpi?.ingressiEffettivi ?? null, icon: <FaTicket />, color: 'teal' as const },
+    { title: 'Biglietti utilizzati', observation: kpi?.bigliettiUtilizzati ?? null, icon: <FaTicket />, color: 'teal' as const },
+    { title: 'Persone dai biglietti usati', observation: kpi?.personeDaBigliettiUsati ?? null, icon: <FaUsers />, color: 'lime' as const },
     { title: 'Picco di presenza', observation: kpi?.piccoPresenza ?? null, icon: <FaChartLine />, color: 'brick' as const },
     { title: 'Saturazione', observation: kpi?.saturazionePct ?? null, icon: <FaPercent />, color: 'teal' as const },
     { title: 'Ricavo per m²', observation: kpi?.ricavoPerMq ?? null, icon: <FaMoneyBill />, color: 'lime' as const },
@@ -236,10 +240,12 @@ function PannelloControlloPage() {
 
 /** Etichette leggibili per i codici KPI del contratto API. */
 const etichetteKpi: Record<string, string> = {
-  ingressi_effettivi: 'Visitatori (ingressi)',
-  ingressi_totale: 'Visitatori (ingressi)',
+  visitatori_venduti: 'Persone dai biglietti venduti',
+  ingressi_effettivi: 'Ingressi ai varchi',
+  ingressi_totale: 'Ingressi ai varchi',
   biglietti_venduti: 'Biglietti venduti',
-  persone_uniche: 'Persone uniche',
+  biglietti_utilizzati: 'Biglietti utilizzati',
+  persone_da_biglietti_usati: 'Persone dai biglietti usati',
   picco_presenza: 'Picco di presenza',
   saturazione_pct: 'Saturazione',
   visitatori_per_m2: 'Visitatori per m²',

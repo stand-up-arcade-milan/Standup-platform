@@ -98,8 +98,20 @@ def indicatori(db, anno):
     if riepilogo:
         voci.append(osservazione("visitatori_venduti", riepilogo[0], "persone", BIGLIETTERIA))
     if ingressi is not None and ingressi > 0:
-        voci.append(osservazione("ingressi_effettivi", ingressi, "persone", TORNELLI,
+        voci.append(osservazione("ingressi_effettivi", ingressi, "ingressi", TORNELLI,
                                  nota="Letture valide ai varchi dell'edizione"))
+
+    # Tre quantità diverse, spesso confuse tra loro: i biglietti distinti che hanno
+    # aperto un varco, e le persone che quei biglietti coprono (un Family ne copre
+    # quattro). Il confronto con i biglietti venduti dice quanti non si sono presentati.
+    usati = db.execute(
+        "SELECT count(DISTINCT codice_biglietto), coalesce(sum(persone), 0) "
+        "FROM arcade.accesso WHERE anno=%s AND esito='INGRESSO'", (anno,)).fetchone()
+    if usati and usati[0]:
+        voci.append(osservazione("biglietti_utilizzati", usati[0], "biglietti", TORNELLI,
+                                 nota="Biglietti distinti che hanno generato un ingresso valido"))
+        voci.append(osservazione("persone_da_biglietti_usati", usati[1], "persone", TORNELLI + BIGLIETTERIA,
+                                 nota="Persone coperte dai biglietti utilizzati, secondo la categoria del biglietto"))
 
     capienza = numero(db.execute("SELECT sum(capienza) FROM arcade.padiglione").fetchone()[0]) or 0
     picchi = db.execute(
