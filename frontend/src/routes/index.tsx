@@ -14,8 +14,7 @@ type Edizione = {
 }
 
 type Avviso = { id: string; titolo: string; testo: string; pubblicatoIl: string; attivo: boolean }
-type KpiPubblico = { edizione: number; ingressi: number }
-type NumeriEdizione = { espositori: number | null; stand: number | null }
+type KpiPubblico = { edizione: number; ingressi: number; espositori?: number | null; stand?: number | null }
 
 const formatNumero = new Intl.NumberFormat('it-IT')
 
@@ -39,7 +38,6 @@ function HomePage() {
   const [avvisi, setAvvisi] = useState<Avviso[]>([])
   const [errore, setErrore] = useState<string | null>(null)
   const [ingressi, setIngressi] = useState<KpiPubblico | null>(null)
-  const [numeri, setNumeri] = useState<NumeriEdizione | null>(null)
 
   useEffect(() => {
     api<{ items: Edizione[] }>('/edizioni')
@@ -58,13 +56,6 @@ function HomePage() {
     api<{ edizione: number; ingressi: number | null }>(`/kpi/pubblico?edizione=${edizionePrecedente}`)
       .then((data) => setIngressi(data.ingressi == null ? null : { edizione: data.edizione, ingressi: data.ingressi }))
       .catch(() => setIngressi(null))
-    api<{ padiglioni?: { stands?: { stato?: string }[] }[] }>(`/mappa?edizione=${edizionePrecedente}`)
-      .then((data) => {
-        const stand = (data.padiglioni ?? []).flatMap((padiglione) => padiglione.stands ?? [])
-        const espositori = stand.filter((item) => item.stato === 'ASSEGNATO').length
-        setNumeri({ espositori: espositori || null, stand: stand.length || null })
-      })
-      .catch(() => setNumeri(null))
   }, [attiva?.anno])
   const dateFiera = attiva?.inizioFiera
     ? `${formatDate(attiva.inizioFiera)}${attiva.fineFiera ? ` – ${formatDate(attiva.fineFiera)}` : ''}`
@@ -134,8 +125,8 @@ function HomePage() {
       </section>
 
       <section className="home-section">
-        <p className="eyebrow">IN BREVE</p>
-        <h3>ARCADE in breve</h3>
+        <p className="eyebrow">IN PRATICA</p>
+        <h3>Dove, quando e come partecipare</h3>
         <div className="home-brief">
           <Link to="/sede" className="brief-item brief-item--link brief-item--sede">
             <IconaSede />
@@ -162,8 +153,8 @@ function HomePage() {
               <strong>{formatNumero.format(ingressi.ingressi)} ingressi</strong>
               <small>
                 {[
-                  numeri?.espositori != null ? `${formatNumero.format(numeri.espositori)} espositori` : null,
-                  numeri?.stand != null ? `${formatNumero.format(numeri.stand)} stand` : null,
+                  ingressi.espositori != null ? `${formatNumero.format(ingressi.espositori)} espositori` : null,
+                  ingressi.stand != null ? `${formatNumero.format(ingressi.stand)} stand` : null,
                 ].filter(Boolean).join(' \u00b7 ') || 'contatori dell’edizione passata'}
               </small>
             </div>

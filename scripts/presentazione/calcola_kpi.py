@@ -88,12 +88,18 @@ def indicatori(db, anno):
     voci = []
 
     riepilogo = db.execute(
-        "SELECT ingressi_persone, biglietti_venduti_persone FROM arcade.v_visitatori_riepilogo WHERE anno=%s",
+        "SELECT biglietti_venduti_persone FROM arcade.v_visitatori_riepilogo WHERE anno=%s",
         (anno,)).fetchone()
-    ingressi = numero(riepilogo[0]) if riepilogo else None
+    # Il totale conta le letture valide ai varchi, la definizione di «ingressi»
+    # decisa dal team (2025: 54.597): non la somma delle persone pesate per categoria.
+    ingressi = numero(db.execute(
+        "SELECT count(*) FROM arcade.accesso WHERE anno=%s AND esito='INGRESSO'",
+        (anno,)).fetchone()[0])
     if riepilogo:
-        voci.append(osservazione("visitatori_venduti", riepilogo[1], "persone", BIGLIETTERIA))
-        voci.append(osservazione("ingressi_effettivi", riepilogo[0], "persone", TORNELLI))
+        voci.append(osservazione("visitatori_venduti", riepilogo[0], "persone", BIGLIETTERIA))
+    if ingressi is not None and ingressi > 0:
+        voci.append(osservazione("ingressi_effettivi", ingressi, "persone", TORNELLI,
+                                 nota="Letture valide ai varchi dell'edizione"))
 
     capienza = numero(db.execute("SELECT sum(capienza) FROM arcade.padiglione").fetchone()[0]) or 0
     picchi = db.execute(

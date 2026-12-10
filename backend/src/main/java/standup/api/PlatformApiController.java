@@ -938,11 +938,19 @@ public class PlatformApiController {
                 """,year);
         List<Map<String,Object>> totali=rows.stream().filter(row->row.get("padiglione")==null).toList();
         List<Map<String,Object>> contati=totali.isEmpty()?rows:totali;
-        if(contati.isEmpty()) return map("edizione",year,"ingressi",null,"unita","persone");
-        double somma=contati.stream().mapToDouble(row->((Number)row.get("valore")).doubleValue()).sum();
-        Object ingressi=somma==Math.floor(somma)&&!Double.isInfinite(somma)?(long)somma:somma;
-        Map<String,Object> primo=contati.get(0);
+        Object ingressi=null;
+        Map<String,Object> primo=new LinkedHashMap<>();
+        if(!contati.isEmpty()){
+            double somma=contati.stream().mapToDouble(row->((Number)row.get("valore")).doubleValue()).sum();
+            ingressi=somma==Math.floor(somma)&&!Double.isInfinite(somma)?(long)somma:somma;
+            primo=contati.get(0);
+        }
+        // espositori e stand dell'edizione: le assegnazioni dell'anno, non tutta la planimetria
+        Map<String,Object> conteggi=db.queryForList(
+                "SELECT count(DISTINCT id_espositore)::integer AS espositori, count(*)::integer AS stand FROM arcade.assegnazione_stand WHERE anno=?",
+                year).get(0);
         return map("edizione",year,"ingressi",ingressi,"unita",primo.get("unita"),
+                "espositori",conteggi.get("espositori"),"stand",conteggi.get("stand"),
                 "qualita",primo.get("qualita"),"simulato",primo.get("simulato"),
                 "calcolatoIl",primo.get("calcolato_il"),"formulaVersione",primo.get("formula_versione"));
     }
