@@ -14,6 +14,16 @@ export async function fetchEdizioni(): Promise<number[]> {
   return (data.items ?? []).map((edizione) => edizione.anno).sort((a, b) => b - a)
 }
 
+/**
+ * Edizione da mostrare all'apertura: la più recente già conclusa, perché quella in
+ * preparazione non ha ancora indicatori. Senza edizioni concluse resta la più recente.
+ */
+export async function fetchEdizioneIniziale(): Promise<number | null> {
+  const data = await api<{ items: Edizione[] }>('/edizioni')
+  const ordinate = (data.items ?? []).sort((a, b) => b.anno - a.anno)
+  return (ordinate.find((edizione) => edizione.stato === 'CONCLUSA') ?? ordinate[0])?.anno ?? null
+}
+
 /** Indicatori del cruscotto direzionale (GET /kpi/direzione). */
 export async function fetchKpi(edizione: number, dal?: string, al?: string): Promise<KpiData> {
   const data = await api<KpiResponse>(

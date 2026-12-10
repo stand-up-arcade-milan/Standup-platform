@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect, useCallback } from 'react'
 import { KpiCard, FilterBar, ChartContainer } from '../components'
 import { RequireRole } from '../components/RequireRole'
-import { fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems } from '../services/dashboard'
+import { fetchEdizioneIniziale, fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems } from '../services/dashboard'
 import type { KpiData, KpiObservation, ChartData } from '../types/dashboard'
 import {
   FaUsers,
@@ -26,8 +26,8 @@ export const Route = createFileRoute('/pannello-controllo')({
     </RequireRole>
   ),
   loader: async () => {
-    const edizioni = await fetchEdizioni()
-    return { edizioni }
+    const [edizioni, edizioneIniziale] = await Promise.all([fetchEdizioni(), fetchEdizioneIniziale()])
+    return { edizioni, edizioneIniziale }
   },
 })
 
@@ -48,17 +48,18 @@ function formatKpi(observation: KpiObservation | null): string {
   return unita === '%' || unita === '€' ? `${value}${unita}` : `${value} ${unita}`
 }
 
-/** Intervallo di default: ultimi 30 giorni. */
+/**
+ * All'apertura nessun intervallo: si guarda tutta l'edizione scelta. Un intervallo
+ * di default sugli ultimi giorni escluderebbe le edizioni passate, che hanno il
+ * periodo della loro fiera.
+ */
 function defaultRange() {
-  return {
-    from: new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0],
-    to: new Date().toISOString().split('T')[0],
-  }
+  return { from: '', to: '' }
 }
 
 function PannelloControlloPage() {
-  const { edizioni } = Route.useLoaderData()
-  const [selectedEdizione, setSelectedEdizione] = useState<number>(edizioni[0] || 2026)
+  const { edizioni, edizioneIniziale } = Route.useLoaderData()
+  const [selectedEdizione, setSelectedEdizione] = useState<number>(edizioneIniziale ?? edizioni[0] ?? 2026)
   const [dateRange, setDateRange] = useState(defaultRange)
   const [kpi, setKpi] = useState<KpiData | null>(null)
   const [affluenza, setAffluenza] = useState<ChartData | null>(null)
@@ -101,7 +102,7 @@ function PannelloControlloPage() {
   ]
 
   const handleResetFiltri = () => {
-    setSelectedEdizione(edizioni[0] || 2026)
+    setSelectedEdizione(edizioneIniziale ?? edizioni[0] ?? 2026)
     setDateRange(defaultRange())
   }
 
