@@ -102,9 +102,10 @@ function HomePage() {
             Tre giorni di fiera, community e gioco: un unico portale per visitatori, espositori e staff,
             con le informazioni ufficiali dell'organizzazione sempre aggiornate.
           </p>
+          {/* Le due azioni del pubblico. L'accesso al portale sta in alto a destra,
+              dove si cerca, e qui non va ripetuto. */}
           <div className="cta-row">
-            <Link className="button button--lime" to="/accesso">Accedi al portale</Link>
-            <Link className="button button--dark" to="/registrazione">Registrati come visitatore</Link>
+            <Link className="button button--lime" to="/registrazione">Registrati come visitatore</Link>
             <Link className="button button--dark" to="/richiesta-stand">Richiedi uno stand</Link>
           </div>
           <p className="home-hero__nota">I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link>.</p>
