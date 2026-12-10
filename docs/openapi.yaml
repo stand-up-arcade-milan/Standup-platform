@@ -1205,6 +1205,29 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/ServerError' }
 
+
+  /kpi/pubblico:
+    get:
+      tags: [Pubblico, KPI]
+      summary: Restituisce gli ingressi pubblici di un'edizione passata
+      operationId: getKpiPubblico
+      description: |
+        Contatore aggregato per la home del portale: gli ingressi ai varchi
+        (codice ingressi_effettivi) dell'edizione richiesta, letti dall'ultimo
+        lotto KPI ricevuto da BAD. Se il lotto contiene il totale dell'edizione
+        vale quello, altrimenti si sommano le osservazioni per padiglione.
+        Solo numeri aggregati di edizioni passate, nessun dato personale.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Edizione'
+      responses:
+        '200':
+          description: Contatore pubblico dell'edizione
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KpiPubblico' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/ServerError' }
   /avvisi:
     get:
       tags: [Pubblico]
@@ -2276,6 +2299,17 @@ components:
         stimato: { type: boolean }
         simulato: { type: boolean }
         nota: { type: string, nullable: true }
+    KpiPubblico:
+      type: object
+      required: [edizione, ingressi]
+      properties:
+        edizione: { type: integer, minimum: 2024 }
+        ingressi: { type: number, minimum: 0, nullable: true, description: Ingressi ai varchi dell'edizione; null se BAD non ha ancora inviato un lotto per l'edizione }
+        unita: { type: string, nullable: true, example: persone }
+        qualita: { type: string, enum: [OK, ATTENZIONE, DA_VERIFICARE], nullable: true }
+        simulato: { type: boolean, nullable: true }
+        calcolatoIl: { type: string, format: date-time, nullable: true }
+        formulaVersione: { type: string, nullable: true }
     KpiResponse:
       type: object
       required: [edizione, items]

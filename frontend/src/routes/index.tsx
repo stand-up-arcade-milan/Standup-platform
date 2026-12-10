@@ -14,6 +14,9 @@ type Edizione = {
 }
 
 type Avviso = { id: string; titolo: string; testo: string; pubblicatoIl: string; attivo: boolean }
+type KpiPubblico = { edizione: number; ingressi: number | null }
+
+const formatNumero = new Intl.NumberFormat('it-IT')
 
 const PERCHE: { titolo: string; testo: ReactNode }[] = [
   {
@@ -34,6 +37,7 @@ function HomePage() {
   const [edizioni, setEdizioni] = useState<Edizione[]>([])
   const [avvisi, setAvvisi] = useState<Avviso[]>([])
   const [errore, setErrore] = useState<string | null>(null)
+  const [ingressi, setIngressi] = useState<KpiPubblico | null>(null)
 
   useEffect(() => {
     api<{ items: Edizione[] }>('/edizioni')
@@ -45,6 +49,13 @@ function HomePage() {
   }, [])
 
   const attiva = edizioni.find((item) => item.stato === 'ATTIVA') ?? edizioni[0] ?? null
+
+  useEffect(() => {
+    if (!attiva?.anno) return
+    api<KpiPubblico>(`/kpi/pubblico?edizione=${attiva.anno - 1}`)
+      .then((data) => setIngressi(data.ingressi == null ? null : data))
+      .catch(() => setIngressi(null))
+  }, [attiva?.anno])
   const dateFiera = attiva?.inizioFiera
     ? `${formatDate(attiva.inizioFiera)}${attiva.fineFiera ? ` – ${formatDate(attiva.fineFiera)}` : ''}`
     : null
@@ -69,7 +80,7 @@ function HomePage() {
     },
     {
       domanda: 'Quanti visitatori ha fatto l\u2019ultima edizione?',
-      risposta: <>I contatori delle edizioni precedenti <strong>non sono ancora pubblici</strong>: i dati di affluenza e ricavi sono riservati all'organizzazione.</>,
+      risposta: ingressi ? <>L’edizione {ingressi.edizione} ha registrato <strong>{formatNumero.format(ingressi.ingressi)} ingressi</strong> ai varchi nei tre giorni di fiera. I contatori vengono aggiornati dopo ogni edizione.</> : <>I contatori delle edizioni precedenti <strong>non sono ancora pubblici</strong>: i dati di affluenza e ricavi sono riservati all’organizzazione.</>,
     },
   ]
 
