@@ -190,7 +190,6 @@ function OperationsPage() {
           <section className="panel">
             <div className="panel-heading">
               <div><p className="eyebrow">AFFLUENZA</p><h3>Serie per varco e ora</h3></div>
-              <span className="powered-by">Dati BID · calcolo BAD</span>
             </div>
             {kpis.length === 0
               ? <p className="quiet-state">Nessuna lettura disponibile: durante l'evento qui compaiono ingressi, esiti KO e scansioni scartate per varco e ora.</p>

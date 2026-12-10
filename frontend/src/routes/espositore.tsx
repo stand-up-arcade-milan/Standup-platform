@@ -171,7 +171,7 @@ function ExhibitorPage() {
 
     <div className="content-grid content-grid--bottom">
       <section className="panel">
-        <div className="panel-heading"><div><p className="eyebrow">ANDAMENTO</p><h3>Indicatori condivisi</h3></div><span className="powered-by">Dati BID · calcolo BAD</span></div>
+        <div className="panel-heading"><div><p className="eyebrow">ANDAMENTO</p><h3>Indicatori condivisi</h3></div></div>
         {messages.kpis ? <p className="quiet-state">{messages.kpis}</p> : kpis.length === 0 ? <p className="quiet-state">Gli indicatori non sono ancora disponibili per questa edizione.</p> : <div className="kpi-list">{kpis.map((item) => <article key={item.codice} className="kpi-row"><div><strong>{item.codice.replaceAll('_', ' ')}</strong><small>{item.nota ?? item.qualita}</small></div><span className="kpi-value">{new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(item.valore)} <small>{item.unita}</small></span><span className="quality-tag">{item.simulato ? 'SIMULATO' : item.stimato ? 'STIMATO' : item.qualita}</span></article>)}</div>}
         {premium ? <WeightSummary edition={edition} /> : <div className="premium-callout"><span>PREMIUM</span><p>La stima presenze basata sulle rilevazioni di peso è disponibile solo con il pacchetto PREMIUM.</p></div>}
       </section>
