@@ -12,6 +12,7 @@ non sono inventati.
 Esempio:
     python scripts/presentazione/calcola_kpi.py --edizione 2025
     python scripts/presentazione/calcola_kpi.py --edizione 2024 --edizione 2025
+    python scripts/presentazione/calcola_kpi.py --edizione 2026 --intervallo 5
 """
 
 import argparse
@@ -268,21 +269,39 @@ def main():
         "ARCADE_JWT_SECRET", "local-development-secret-change-me-32-bytes"))
     argomenti.add_argument("--edizione", type=int, action="append", dest="edizioni",
                            help="si può ripetere; senza, tutte le edizioni concluse")
+    argomenti.add_argument("--intervallo", type=int, metavar="SECONDI",
+                           help="ricalcola periodicamente e pubblica solo se cambiano gli indicatori")
     scelte = argomenti.parse_args()
 
-    token = token_bad(scelte.segreto)
-    calcolato_il = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    if scelte.intervallo is not None and (scelte.intervallo < 1 or not scelte.edizioni):
+        argomenti.error("--intervallo richiede almeno 1 secondo e una --edizione esplicita")
 
-    with psycopg.connect(scelte.dsn) as db:
-        anni = scelte.edizioni or [riga[0] for riga in db.execute(
-            "SELECT anno FROM arcade.edizione WHERE stato='CONCLUSA' ORDER BY anno").fetchall()]
-        for anno in anni:
-            voci = indicatori(db, anno)
-            if not voci:
-                print(f"{anno}: nessun dato nelle viste, lotto non inviato")
-                continue
-            esito = invia(scelte.api, token, anno, voci, calcolato_il)
-            print(f"{anno}: {esito['stato']}, {esito['elementiAccettati']} indicatori su {len(voci)} inviati")
+    pubblicati = {}
+    try:
+        while True:
+            with psycopg.connect(scelte.dsn) as db:
+                db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+                anni = scelte.edizioni or [riga[0] for riga in db.execute(
+                    "SELECT anno FROM arcade.edizione WHERE stato='CONCLUSA' ORDER BY anno").fetchall()]
+                lotti = {anno: indicatori(db, anno) for anno in anni}
+                calcolato_il = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+            for anno, voci in lotti.items():
+                if not voci:
+                    print(f"{anno}: nessun dato nelle viste, lotto non inviato", flush=True)
+                    continue
+                if pubblicati.get(anno) == voci:
+                    continue
+                esito = invia(scelte.api, token_bad(scelte.segreto), anno, voci, calcolato_il)
+                print(f"{anno}: {esito['stato']}, {esito['elementiAccettati']} indicatori su {len(voci)} inviati",
+                      flush=True)
+                pubblicati[anno] = voci
+
+            if scelte.intervallo is None:
+                return
+            time.sleep(scelte.intervallo)
+    except KeyboardInterrupt:
+        print("\nAggiornamento KPI terminato.")
 
 
 if __name__ == "__main__":
