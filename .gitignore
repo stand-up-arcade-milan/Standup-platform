@@ -46,3 +46,8 @@ dati-storici/
 # Bozze sorgente locali del blueprint, non versionate
 /docs/fonti/ARCADE_Milano_Blueprint_v2.pdf
 /docs/fonti/Standup-blueprint.md
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
