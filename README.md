@@ -58,9 +58,9 @@ flowchart LR
 
     TICKET["Biglietteria esterna"]
     TURN["Tornelli e lettori"]
-    SENS["Sensori di peso agli stand<br/>simulati nella demo"]
-    PED["Pedane conta-persone nei padiglioni<br/>simulate nella demo"]
-    AI["Sensori AI agli stand<br/>simulati nella demo"]
+    SENS["Sensori di peso agli stand<br/>simulati"]
+    PED["Pedane conta-persone nei padiglioni<br/>simulate"]
+    AI["Sensori AI agli stand<br/>simulati"]
     HIST["Dati storici 2024 e 2025"]
 
     D --> BI
@@ -398,7 +398,7 @@ Servono le risposte prima di scrivere codice.
 <a id="roadmap"></a>
 ## Piano di consegna
 
-Dal kickoff del 16 ottobre alla presentazione finale dell'11 dicembre 2026, in cinque fasi.
+Dal kickoff del 16 ottobre alla presentazione finale dell'11 dicembre 2026, ore 14, in cinque fasi.
 
 ```mermaid
 gantt
@@ -447,7 +447,7 @@ gantt
     section Fase 4 · Chiusura e consegna
     Test end-to-end delle tre fasi        :e1, 2026-12-09, 2026-12-10
     README, API e repository              :e2, 2026-12-08, 2026-12-10
-    Prove della demo dal vivo             :e3, 2026-12-10, 2026-12-10
+    Prove della presentazione             :e3, 2026-12-10, 2026-12-11
     Presentazione finale e consegna       :milestone, m4, 2026-12-11, 0d
 ```
 
@@ -492,7 +492,7 @@ Il team è organizzato nelle aree BID e BAD, più alcune responsabilità trasver
 
 - **Project Manager / Team Lead**: contatto con il committente, aggiornamento settimanale scritto, Gantt, rischi e decisioni.
 - **Sicurezza e privacy**: privacy by design, controlli su API e Power BI, separazione dei dati degli espositori, protezione dei dati personali.
-- **Git, documentazione e QA**: repository e README, contratto API, criteri di revisione, test tra i client e preparazione della demo.
+- **Git, documentazione e QA**: repository e README, contratto API, criteri di revisione, test tra i client e preparazione della presentazione.
 
 <a id="milestone"></a>
 ## Milestone
@@ -501,7 +501,7 @@ Il team è organizzato nelle aree BID e BAD, più alcune responsabilità trasver
 | --- | --- |
 | 6 novembre 2026 · SAL 1 | Requisiti e KPI approvati dal cliente |
 | 4 dicembre 2026 · SAL 2 | Edizioni 2024 e 2025 caricate, API base e un contratto 2026 dalla pratica alla firma |
-| 11 dicembre 2026 · Presentazione finale | Demo dal vivo delle tre fasi, repository unico e documentazione |
+| 11 dicembre 2026, ore 14 · Presentazione finale | Le tre fasi della fiera mostrate dal vivo, repository unico e documentazione |
 
 Il team manda al cliente un aggiornamento scritto il 20 e il 27 novembre e l'11 dicembre.
 
