@@ -4459,8 +4459,21 @@
         },
         "categorie": {
           "type": "array",
+          "description": "Categorie dell'espositore, con codice e nome leggibile.",
           "items": {
-            "type": "string"
+            "type": "object",
+            "required": [
+              "codice",
+              "nome"
+            ],
+            "properties": {
+              "codice": {
+                "type": "string"
+              },
+              "nome": {
+                "type": "string"
+              }
+            }
           }
         },
         "stand": {

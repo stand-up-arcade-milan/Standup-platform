@@ -1809,7 +1809,13 @@ components:
         logoUrl: { type: string, format: uri, nullable: true }
         categorie:
           type: array
-          items: { type: string }
+          description: Categorie dell'espositore, con codice e nome leggibile.
+          items:
+            type: object
+            required: [codice, nome]
+            properties:
+              codice: { type: string }
+              nome: { type: string }
         stand: { $ref: '#/components/schemas/Stand' }
         sitoWeb: { type: string, format: uri, nullable: true }
         inEvidenza: { type: boolean, default: false }

@@ -5,11 +5,13 @@ import { useEdizionePubblica } from '../services/edizione'
 
 export const Route = createFileRoute('/espositori')({ component: EspositoriPage })
 
+type CategoriaEspositore = { codice: string; nome: string }
+
 type Espositore = {
   id: string
   nomePubblico: string
   descrizione?: string | null
-  categorie: string[]
+  categorie: CategoriaEspositore[]
   stand?: { codice?: string | null; padiglione?: string | null } | null
   sitoWeb?: string | null
   inEvidenza?: boolean
@@ -135,11 +137,15 @@ function SchedaEspositore({ espositore }: { espositore: Espositore }) {
       <span className="espositore-card__sigla" aria-hidden="true">{iniziali(espositore.nomePubblico)}</span>
       <div>
         <strong>{espositore.nomePubblico}</strong>
-        {espositore.categorie.length > 0 && <small>{espositore.categorie.join(' · ')}</small>}
+        {espositore.categorie.length > 0 && (
+          <small>{espositore.categorie.map((categoria) => categoria.nome).join(' · ')}</small>
+        )}
         {espositore.descrizione && <p>{espositore.descrizione}</p>}
-        <p className="espositore-card__stand">
-          {stand ? <>Stand <strong>{stand}</strong>{espositore.stand?.padiglione ? ` · ${espositore.stand.padiglione}` : ''}</> : 'Stand non ancora assegnato'}
-        </p>
+        {stand && (
+          <p className="espositore-card__stand">
+            Stand <strong>{stand}</strong>{espositore.stand?.padiglione ? ` · ${espositore.stand.padiglione}` : ''}
+          </p>
+        )}
       </div>
     </article>
   )
