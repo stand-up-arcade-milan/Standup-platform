@@ -53,8 +53,10 @@ function HomePage() {
   useEffect(() => {
     if (!attiva?.anno) return
     const edizionePrecedente = attiva.anno - 1
-    api<{ edizione: number; ingressi: number | null }>(`/kpi/pubblico?edizione=${edizionePrecedente}`)
-      .then((data) => setIngressi(data.ingressi == null ? null : { edizione: data.edizione, ingressi: data.ingressi }))
+    api<{ edizione: number; ingressi: number | null; espositori?: number | null; stand?: number | null }>(`/kpi/pubblico?edizione=${edizionePrecedente}`)
+      .then((data) => setIngressi(data.ingressi == null ? null : {
+        edizione: data.edizione, ingressi: data.ingressi, espositori: data.espositori, stand: data.stand,
+      }))
       .catch(() => setIngressi(null))
   }, [attiva?.anno])
   const dateFiera = attiva?.inizioFiera

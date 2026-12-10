@@ -121,26 +121,30 @@ def indicatori(db, anno):
 
     # Picco, saturazione e ingressi per padiglione: i tornelli dicono da quale varco
     # entra la gente e la tabella varco dice a quale padiglione appartiene il varco.
+    # Gli ingressi del padiglione contano le letture valide, come il totale dell'edizione,
+    # così la somma dei padiglioni torna. Il picco invece conta le persone coperte dai
+    # biglietti, perché è quello che riempie il padiglione e si confronta con la capienza.
     per_padiglione = db.execute("""
-        SELECT padiglione, ora_locale, persone, totale FROM (
+        SELECT padiglione, ora_locale, persone, letture FROM (
           SELECT va.padiglione,
-                 i.ora_locale,
-                 sum(i.persone) AS persone,
-                 sum(sum(i.persone)) OVER (PARTITION BY va.padiglione) AS totale,
-                 row_number() OVER (PARTITION BY va.padiglione ORDER BY sum(i.persone) DESC) AS posizione
-          FROM arcade.v_ingressi_per_ora i
-          JOIN arcade.varco va ON va.codice = i.varco
-          WHERE i.anno = %s
-          GROUP BY va.padiglione, i.ora_locale
+                 date_trunc('hour', a.letto_il AT TIME ZONE 'Europe/Rome') AS ora_locale,
+                 sum(a.persone) AS persone,
+                 sum(count(*)) OVER (PARTITION BY va.padiglione) AS letture,
+                 row_number() OVER (PARTITION BY va.padiglione ORDER BY sum(a.persone) DESC) AS posizione
+          FROM arcade.accesso a
+          JOIN arcade.varco va ON va.codice = a.varco
+          WHERE a.anno = %s AND a.esito = 'INGRESSO'
+          GROUP BY va.padiglione, 2
         ) t WHERE posizione = 1 ORDER BY padiglione
     """, (anno,)).fetchall()
     capienze = dict(db.execute("SELECT codice, capienza FROM arcade.padiglione").fetchall())
-    for padiglione, ora, picco, totale in per_padiglione:
-        voci.append(osservazione("ingressi_effettivi", totale, "persone", TORNELLI,
-                                 {"padiglione": padiglione}))
+    for padiglione, ora, picco, letture in per_padiglione:
+        voci.append(osservazione("ingressi_effettivi", letture, "persone", TORNELLI,
+                                 {"padiglione": padiglione},
+                                 nota="Letture valide ai varchi del padiglione"))
         voci.append(osservazione("picco_presenza", picco, "persone", TORNELLI,
                                  {"padiglione": padiglione},
-                                 nota=f"Ora di punta: {ora}"))
+                                 nota=f"Ora di punta: {ora}, persone coperte dai biglietti"))
         capienza_padiglione = capienze.get(padiglione)
         if capienza_padiglione:
             voci.append(osservazione("saturazione_pct", 100 * float(picco) / float(capienza_padiglione),
