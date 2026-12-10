@@ -113,6 +113,34 @@ def indicatori(db, anno):
             giornata["periodoAl"] = datetime.combine(giorno, orario(23, 59, 59), ROMA).isoformat()
             voci.append(giornata)
 
+    # Picco, saturazione e ingressi per padiglione: i tornelli dicono da quale varco
+    # entra la gente e la tabella varco dice a quale padiglione appartiene il varco.
+    per_padiglione = db.execute("""
+        SELECT padiglione, ora_locale, persone, totale FROM (
+          SELECT va.padiglione,
+                 i.ora_locale,
+                 sum(i.persone) AS persone,
+                 sum(sum(i.persone)) OVER (PARTITION BY va.padiglione) AS totale,
+                 row_number() OVER (PARTITION BY va.padiglione ORDER BY sum(i.persone) DESC) AS posizione
+          FROM arcade.v_ingressi_per_ora i
+          JOIN arcade.varco va ON va.codice = i.varco
+          WHERE i.anno = %s
+          GROUP BY va.padiglione, i.ora_locale
+        ) t WHERE posizione = 1 ORDER BY padiglione
+    """, (anno,)).fetchall()
+    capienze = dict(db.execute("SELECT codice, capienza FROM arcade.padiglione").fetchall())
+    for padiglione, ora, picco, totale in per_padiglione:
+        voci.append(osservazione("ingressi_effettivi", totale, "persone", TORNELLI,
+                                 {"padiglione": padiglione}))
+        voci.append(osservazione("picco_presenza", picco, "persone", TORNELLI,
+                                 {"padiglione": padiglione},
+                                 nota=f"Ora di punta: {ora}"))
+        capienza_padiglione = capienze.get(padiglione)
+        if capienza_padiglione:
+            voci.append(osservazione("saturazione_pct", 100 * float(picco) / float(capienza_padiglione),
+                                     "percentuale", TORNELLI, {"padiglione": padiglione},
+                                     nota=f"Su una capienza di {int(capienza_padiglione)} persone"))
+
     mq_totali = 0.0
     for padiglione, ricavo, mq, ricavo_mq in db.execute(
             "SELECT padiglione, ricavo_eur, mq_venduti, ricavo_per_mq FROM arcade.v_ricavo_per_mq "
