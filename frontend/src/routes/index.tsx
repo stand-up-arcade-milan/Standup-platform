@@ -15,6 +15,7 @@ type Edizione = {
 
 type Avviso = { id: string; titolo: string; testo: string; pubblicatoIl: string; attivo: boolean }
 type KpiPubblico = { edizione: number; ingressi: number | null }
+type NumeriEdizione = { espositori: number | null; stand: number | null }
 
 const formatNumero = new Intl.NumberFormat('it-IT')
 
@@ -38,6 +39,7 @@ function HomePage() {
   const [avvisi, setAvvisi] = useState<Avviso[]>([])
   const [errore, setErrore] = useState<string | null>(null)
   const [ingressi, setIngressi] = useState<KpiPubblico | null>(null)
+  const [numeri, setNumeri] = useState<NumeriEdizione | null>(null)
 
   useEffect(() => {
     api<{ items: Edizione[] }>('/edizioni')
@@ -52,9 +54,17 @@ function HomePage() {
 
   useEffect(() => {
     if (!attiva?.anno) return
-    api<KpiPubblico>(`/kpi/pubblico?edizione=${attiva.anno - 1}`)
+    const edizionePrecedente = attiva.anno - 1
+    api<KpiPubblico>(`/kpi/pubblico?edizione=${edizionePrecedente}`)
       .then((data) => setIngressi(data.ingressi == null ? null : data))
       .catch(() => setIngressi(null))
+    api<{ padiglioni?: { stands?: { stato?: string }[] }[] }>(`/mappa?edizione=${edizionePrecedente}`)
+      .then((data) => {
+        const stand = (data.padiglioni ?? []).flatMap((padiglione) => padiglione.stands ?? [])
+        const espositori = stand.filter((item) => item.stato === 'ASSEGNATO').length
+        setNumeri({ espositori: espositori || null, stand: stand.length || null })
+      })
+      .catch(() => setNumeri(null))
   }, [attiva?.anno])
   const dateFiera = attiva?.inizioFiera
     ? `${formatDate(attiva.inizioFiera)}${attiva.fineFiera ? ` – ${formatDate(attiva.fineFiera)}` : ''}`
@@ -145,6 +155,19 @@ function HomePage() {
             <strong>Vendita online</strong>
             <small>Vai alla pagina biglietteria &rarr;</small>
           </Link>
+          {ingressi && (
+            <div className="brief-item brief-item--numeri">
+              <IconaNumeri />
+              <span>EDIZIONE {ingressi.edizione}</span>
+              <strong>{formatNumero.format(ingressi.ingressi)} ingressi</strong>
+              <small>
+                {[
+                  numeri?.espositori != null ? `${formatNumero.format(numeri.espositori)} espositori` : null,
+                  numeri?.stand != null ? `${formatNumero.format(numeri.stand)} stand` : null,
+                ].filter(Boolean).join(' \u00b7 ') || 'contatori dell’edizione passata'}
+              </small>
+            </div>
+          )}
         </div>
       </section>
 
@@ -193,6 +216,14 @@ const LARGHEZZA = 1255
  * Titolo a contorno con gli strati che salgono dietro, come nella bozza delle schermate.
  * In SVG: la sfumatura della palette colora solo i contorni e la scritta si adatta alla larghezza.
  */
+function IconaNumeri() {
+  return (
+    <svg className="brief-item__icona" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M10 40h28M16 40V26m8 14V16m8 24V22" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function IconaSede() {
   return (
     <svg className="brief-item__icona" viewBox="0 0 48 48" fill="none" aria-hidden="true">
