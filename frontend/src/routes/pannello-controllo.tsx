@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect, useCallback } from 'react'
 import { KpiCard, FilterBar, ChartContainer } from '../components'
 import { RequireRole } from '../components/RequireRole'
-import { fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems } from '../services/dashboard'
+import { fetchEdizioneIniziale, fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems } from '../services/dashboard'
 import type { KpiData, KpiObservation, ChartData } from '../types/dashboard'
 import {
   FaUsers,
@@ -26,29 +26,40 @@ export const Route = createFileRoute('/pannello-controllo')({
     </RequireRole>
   ),
   loader: async () => {
-    const edizioni = await fetchEdizioni()
-    return { edizioni }
+    const [edizioni, edizioneIniziale] = await Promise.all([fetchEdizioni(), fetchEdizioneIniziale()])
+    return { edizioni, edizioneIniziale }
   },
 })
 
 /** Formatta il valore di un indicatore insieme alla sua unità di misura. */
+/** Le unità arrivano come codici: qui diventano leggibili. */
+const unitaLeggibili: Record<string, string> = {
+  percentuale: '%',
+  euro: '€',
+  euro_per_mq: '€/m²',
+  persone_per_mq: 'persone/m²',
+}
+
 function formatKpi(observation: KpiObservation | null): string {
   if (!observation) return '—'
   const value = observation.valore.toLocaleString('it-IT', { maximumFractionDigits: 2 })
-  return observation.unita ? `${value} ${observation.unita}` : value
+  if (!observation.unita) return value
+  const unita = unitaLeggibili[observation.unita] ?? observation.unita
+  return unita === '%' || unita === '€' ? `${value}${unita}` : `${value} ${unita}`
 }
 
-/** Intervallo di default: ultimi 30 giorni. */
+/**
+ * All'apertura nessun intervallo: si guarda tutta l'edizione scelta. Un intervallo
+ * di default sugli ultimi giorni escluderebbe le edizioni passate, che hanno il
+ * periodo della loro fiera.
+ */
 function defaultRange() {
-  return {
-    from: new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0],
-    to: new Date().toISOString().split('T')[0],
-  }
+  return { from: '', to: '' }
 }
 
 function PannelloControlloPage() {
-  const { edizioni } = Route.useLoaderData()
-  const [selectedEdizione, setSelectedEdizione] = useState<number>(edizioni[0] || 2026)
+  const { edizioni, edizioneIniziale } = Route.useLoaderData()
+  const [selectedEdizione, setSelectedEdizione] = useState<number>(edizioneIniziale ?? edizioni[0] ?? 2026)
   const [dateRange, setDateRange] = useState(defaultRange)
   const [kpi, setKpi] = useState<KpiData | null>(null)
   const [affluenza, setAffluenza] = useState<ChartData | null>(null)
@@ -79,15 +90,19 @@ function PannelloControlloPage() {
 
   // Card degli indicatori direzionali, allineate ai codici KPI del contratto API.
   const cards = [
-    { title: 'Visitatori venduti', observation: kpi?.visitatoriVenduti ?? null, icon: <FaUsers />, color: 'lime' as const },
-    { title: 'Ingressi effettivi', observation: kpi?.ingressiEffettivi ?? null, icon: <FaTicket />, color: 'teal' as const },
+    // Tre quantità diverse, tenute separate di proposito: le persone coperte dai
+    // biglietti venduti, le letture valide ai varchi e i biglietti che le hanno generate.
+    { title: 'Persone dai biglietti venduti', observation: kpi?.visitatoriVenduti ?? null, icon: <FaUsers />, color: 'lime' as const },
+    { title: 'Ingressi ai varchi', observation: kpi?.ingressiEffettivi ?? null, icon: <FaTicket />, color: 'teal' as const },
+    { title: 'Biglietti utilizzati', observation: kpi?.bigliettiUtilizzati ?? null, icon: <FaTicket />, color: 'teal' as const },
+    { title: 'Persone dai biglietti usati', observation: kpi?.personeDaBigliettiUsati ?? null, icon: <FaUsers />, color: 'lime' as const },
     { title: 'Picco di presenza', observation: kpi?.piccoPresenza ?? null, icon: <FaChartLine />, color: 'brick' as const },
     { title: 'Saturazione', observation: kpi?.saturazionePct ?? null, icon: <FaPercent />, color: 'teal' as const },
     { title: 'Ricavo per m²', observation: kpi?.ricavoPerMq ?? null, icon: <FaMoneyBill />, color: 'lime' as const },
   ]
 
   const handleResetFiltri = () => {
-    setSelectedEdizione(edizioni[0] || 2026)
+    setSelectedEdizione(edizioneIniziale ?? edizioni[0] ?? 2026)
     setDateRange(defaultRange())
   }
 
@@ -236,10 +251,12 @@ function PannelloControlloPage() {
 
 /** Etichette leggibili per i codici KPI del contratto API. */
 const etichetteKpi: Record<string, string> = {
-  ingressi_effettivi: 'Visitatori (ingressi)',
-  ingressi_totale: 'Visitatori (ingressi)',
+  visitatori_venduti: 'Persone dai biglietti venduti',
+  ingressi_effettivi: 'Ingressi ai varchi',
+  ingressi_totale: 'Ingressi ai varchi',
   biglietti_venduti: 'Biglietti venduti',
-  persone_uniche: 'Persone uniche',
+  biglietti_utilizzati: 'Biglietti utilizzati',
+  persone_da_biglietti_usati: 'Persone dai biglietti usati',
   picco_presenza: 'Picco di presenza',
   saturazione_pct: 'Saturazione',
   visitatori_per_m2: 'Visitatori per m²',

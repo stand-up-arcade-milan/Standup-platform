@@ -88,12 +88,30 @@ def indicatori(db, anno):
     voci = []
 
     riepilogo = db.execute(
-        "SELECT ingressi_persone, biglietti_venduti_persone FROM arcade.v_visitatori_riepilogo WHERE anno=%s",
+        "SELECT biglietti_venduti_persone FROM arcade.v_visitatori_riepilogo WHERE anno=%s",
         (anno,)).fetchone()
-    ingressi = numero(riepilogo[0]) if riepilogo else None
+    # Il totale conta le letture valide ai varchi, la definizione di «ingressi»
+    # decisa dal team (2025: 54.597): non la somma delle persone pesate per categoria.
+    ingressi = numero(db.execute(
+        "SELECT count(*) FROM arcade.accesso WHERE anno=%s AND esito='INGRESSO'",
+        (anno,)).fetchone()[0])
     if riepilogo:
-        voci.append(osservazione("visitatori_venduti", riepilogo[1], "persone", BIGLIETTERIA))
-        voci.append(osservazione("ingressi_effettivi", riepilogo[0], "persone", TORNELLI))
+        voci.append(osservazione("visitatori_venduti", riepilogo[0], "persone", BIGLIETTERIA))
+    if ingressi is not None and ingressi > 0:
+        voci.append(osservazione("ingressi_effettivi", ingressi, "ingressi", TORNELLI,
+                                 nota="Letture valide ai varchi dell'edizione"))
+
+    # Tre quantità diverse, spesso confuse tra loro: i biglietti distinti che hanno
+    # aperto un varco, e le persone che quei biglietti coprono (un Family ne copre
+    # quattro). Il confronto con i biglietti venduti dice quanti non si sono presentati.
+    usati = db.execute(
+        "SELECT count(DISTINCT codice_biglietto), coalesce(sum(persone), 0) "
+        "FROM arcade.accesso WHERE anno=%s AND esito='INGRESSO'", (anno,)).fetchone()
+    if usati and usati[0]:
+        voci.append(osservazione("biglietti_utilizzati", usati[0], "biglietti", TORNELLI,
+                                 nota="Biglietti distinti che hanno generato un ingresso valido"))
+        voci.append(osservazione("persone_da_biglietti_usati", usati[1], "persone", TORNELLI + BIGLIETTERIA,
+                                 nota="Persone coperte dai biglietti utilizzati, secondo la categoria del biglietto"))
 
     capienza = numero(db.execute("SELECT sum(capienza) FROM arcade.padiglione").fetchone()[0]) or 0
     picchi = db.execute(
@@ -115,26 +133,30 @@ def indicatori(db, anno):
 
     # Picco, saturazione e ingressi per padiglione: i tornelli dicono da quale varco
     # entra la gente e la tabella varco dice a quale padiglione appartiene il varco.
+    # Gli ingressi del padiglione contano le letture valide, come il totale dell'edizione,
+    # così la somma dei padiglioni torna. Il picco invece conta le persone coperte dai
+    # biglietti, perché è quello che riempie il padiglione e si confronta con la capienza.
     per_padiglione = db.execute("""
-        SELECT padiglione, ora_locale, persone, totale FROM (
+        SELECT padiglione, ora_locale, persone, letture FROM (
           SELECT va.padiglione,
-                 i.ora_locale,
-                 sum(i.persone) AS persone,
-                 sum(sum(i.persone)) OVER (PARTITION BY va.padiglione) AS totale,
-                 row_number() OVER (PARTITION BY va.padiglione ORDER BY sum(i.persone) DESC) AS posizione
-          FROM arcade.v_ingressi_per_ora i
-          JOIN arcade.varco va ON va.codice = i.varco
-          WHERE i.anno = %s
-          GROUP BY va.padiglione, i.ora_locale
+                 date_trunc('hour', a.letto_il AT TIME ZONE 'Europe/Rome') AS ora_locale,
+                 sum(a.persone) AS persone,
+                 sum(count(*)) OVER (PARTITION BY va.padiglione) AS letture,
+                 row_number() OVER (PARTITION BY va.padiglione ORDER BY sum(a.persone) DESC) AS posizione
+          FROM arcade.accesso a
+          JOIN arcade.varco va ON va.codice = a.varco
+          WHERE a.anno = %s AND a.esito = 'INGRESSO'
+          GROUP BY va.padiglione, 2
         ) t WHERE posizione = 1 ORDER BY padiglione
     """, (anno,)).fetchall()
     capienze = dict(db.execute("SELECT codice, capienza FROM arcade.padiglione").fetchall())
-    for padiglione, ora, picco, totale in per_padiglione:
-        voci.append(osservazione("ingressi_effettivi", totale, "persone", TORNELLI,
-                                 {"padiglione": padiglione}))
+    for padiglione, ora, picco, letture in per_padiglione:
+        voci.append(osservazione("ingressi_effettivi", letture, "persone", TORNELLI,
+                                 {"padiglione": padiglione},
+                                 nota="Letture valide ai varchi del padiglione"))
         voci.append(osservazione("picco_presenza", picco, "persone", TORNELLI,
                                  {"padiglione": padiglione},
-                                 nota=f"Ora di punta: {ora}"))
+                                 nota=f"Ora di punta: {ora}, persone coperte dai biglietti"))
         capienza_padiglione = capienze.get(padiglione)
         if capienza_padiglione:
             voci.append(osservazione("saturazione_pct", 100 * float(picco) / float(capienza_padiglione),

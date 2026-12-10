@@ -38,6 +38,8 @@ export type KpiResponse = {
 export type KpiData = {
   visitatoriVenduti: KpiObservation | null
   ingressiEffettivi: KpiObservation | null
+  bigliettiUtilizzati: KpiObservation | null
+  personeDaBigliettiUsati: KpiObservation | null
   piccoPresenza: KpiObservation | null
   saturazionePct: KpiObservation | null
   ricavoPerMq: KpiObservation | null

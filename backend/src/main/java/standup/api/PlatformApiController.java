@@ -129,7 +129,8 @@ public class PlatformApiController {
                 || (path.matches("/espositori/[^/]+$") && !path.equals("/espositori/me"))
                 || (path.equals("/lead-magnet") && "GET".equals(method))
                 || (path.equals("/avvisi") && "GET".equals(method)
-                    && "VISITATORI".equals(request.getParameter("pubblico")))) return "arcade_pubblico";
+                    && "VISITATORI".equals(request.getParameter("pubblico")))
+                || path.equals("/kpi/pubblico")) return "arcade_pubblico";
         return "arcade_api";
     }
 
@@ -207,6 +208,7 @@ public class PlatformApiController {
             if(audience.equals("STAFF")) { tokens.authenticate(request,"STAFF","AMMINISTRATORE"); return; }
             throw new ApiFailure(400,"DESTINATARIO_NON_VALIDO","Il destinatario dell’avviso non è valido.");
         }
+        if (path.equals("/kpi/pubblico")) return; // contatore pubblico, senza autenticazione
         if (path.startsWith("/kpi/")) {
             if(path.matches("/kpi/stand/[^/]+")||path.matches("/kpi/espositori/[^/]+")) tokens.authenticate(request,"DIREZIONE","COMMERCIALE","ESPOSITORE","AMMINISTRATORE");
             else if(path.equals("/kpi/affluenza")) tokens.authenticate(request,"DIREZIONE","COMMERCIALE","STAFF","AMMINISTRATORE");
@@ -263,6 +265,7 @@ public class PlatformApiController {
         if (p.equals("/rilevazioni/peso") && m.equals("POST")) return createConteggio(b, "PESO");
         if (p.equals("/lead-magnet") && m.equals("GET")) return leadMagnets(r);
         if (p.equals("/lead-magnet") && m.equals("POST")) return createLeadMagnet(b);
+        if (p.equals("/kpi/pubblico") && m.equals("GET")) return kpiPubblico(edition(r));
         if (p.startsWith("/kpi/")) return kpi(p, r);
         if (p.equals("/avvisi") && m.equals("GET")) return avvisi(r);
         if (p.equals("/turni") && m.equals("GET")) return turni(r);
@@ -924,6 +927,34 @@ public class PlatformApiController {
     }
     private Object createLeadMagnet(Map<String,Object>b) { require(b,"edizione","tipo","titolo","interesse"); Long id=db.queryForObject("INSERT INTO arcade.lead_magnet(anno,id_espositore,tipo,titolo,interesse,attivo) VALUES(?,?,?,?,?,?) RETURNING id_lead_magnet",Long.class,number(b,"edizione"),textOrNull(b,"idEspositore"),text(b,"tipo"),text(b,"titolo"),text(b,"interesse"),b.getOrDefault("attivo",true)); return one("SELECT id_lead_magnet AS id,anno AS edizione,id_espositore,tipo,titolo,interesse,attivo FROM arcade.lead_magnet WHERE id_lead_magnet=?",id); }
 
+    /** Contatore pubblico della home: gli ingressi di un'edizione passata, soli numeri aggregati. */
+    private Object kpiPubblico(int year) {
+        List<Map<String,Object>> rows=db.queryForList("""
+                SELECT k.valore,k.unita,k.qualita,k.simulato,k.dimensioni->>'padiglione' AS padiglione,
+                       l.calcolato_il,l.formula_versione
+                FROM arcade.lotto_kpi l JOIN arcade.kpi_osservazione k USING(batch_id)
+                WHERE l.batch_id=(SELECT batch_id FROM arcade.lotto_kpi WHERE anno=? ORDER BY calcolato_il DESC,ricevuto_il DESC LIMIT 1)
+                  AND k.codice='ingressi_effettivi'
+                """,year);
+        List<Map<String,Object>> totali=rows.stream().filter(row->row.get("padiglione")==null).toList();
+        List<Map<String,Object>> contati=totali.isEmpty()?rows:totali;
+        Object ingressi=null;
+        Map<String,Object> primo=new LinkedHashMap<>();
+        if(!contati.isEmpty()){
+            double somma=contati.stream().mapToDouble(row->((Number)row.get("valore")).doubleValue()).sum();
+            ingressi=somma==Math.floor(somma)&&!Double.isInfinite(somma)?(long)somma:somma;
+            primo=contati.get(0);
+        }
+        // espositori e stand dell'edizione: le assegnazioni dell'anno, non tutta la planimetria
+        Map<String,Object> conteggi=db.queryForList(
+                "SELECT count(DISTINCT id_espositore)::integer AS espositori, count(*)::integer AS stand FROM arcade.assegnazione_stand WHERE anno=?",
+                year).get(0);
+        return map("edizione",year,"ingressi",ingressi,"unita",primo.get("unita"),
+                "espositori",conteggi.get("espositori"),"stand",conteggi.get("stand"),
+                "qualita",primo.get("qualita"),"simulato",primo.get("simulato"),
+                "calcolatoIl",primo.get("calcolato_il"),"formulaVersione",primo.get("formula_versione"));
+    }
+
     private Object kpi(String p,HttpServletRequest r) {
         int year=edition(r); String filter=null,value=null;
         if(p.startsWith("/kpi/stand/")){filter="stand";value=p.substring("/kpi/stand/".length());}
@@ -1025,7 +1056,7 @@ public class PlatformApiController {
         Object raw=b.get("items");
         if(!(raw instanceof List<?> list)||list.isEmpty()) throw new ApiFailure(400,"KPI_VUOTI","Il lotto deve contenere almeno un’osservazione.");
         int year=number(b,"edizione"); Timestamp calculatedAt=timestamp(b,"calcolatoIl"); String formula=text(b,"formulaVersione");
-        Set<String> codes=Set.of("visitatori_venduti","ingressi_effettivi","picco_presenza","saturazione_pct","visitatori_per_mq","ricavo_per_mq","costo_per_contatto","visite_stand","contatti_stand","contatti_per_100_visite","contatti_su_persone_ferme_pct","mql","interesse_pubblico","resa_lead_magnet");
+        Set<String> codes=Set.of("visitatori_venduti","ingressi_effettivi","biglietti_utilizzati","persone_da_biglietti_usati","picco_presenza","saturazione_pct","visitatori_per_mq","ricavo_per_mq","costo_per_contatto","visite_stand","contatti_stand","contatti_per_100_visite","contatti_su_persone_ferme_pct","mql","interesse_pubblico","resa_lead_magnet");
         for(Object object:list) {
             if(!(object instanceof Map<?,?> rawItem)) throw new ApiFailure(400,"KPI_NON_VALIDO","Ogni osservazione deve essere un oggetto KPI.");
             @SuppressWarnings("unchecked") Map<String,Object> item=(Map<String,Object>)rawItem;

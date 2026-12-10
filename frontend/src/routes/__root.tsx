@@ -46,8 +46,9 @@ function Shell() {
       <a className="skip-link" href="#main-content">Vai al contenuto</a>
       <header className="topbar">
         <div>
-          <p className="eyebrow">ARCADE MILANO &middot; PIATTAFORMA</p>
-          <h1><span className="brand-mark">S</span>Stand Up</h1>
+          <p className="eyebrow">PIATTAFORMA DELLA FIERA</p>
+          {/* Il titolo riporta alla home senza ricaricare la pagina, quindi la sessione resta aperta. */}
+          <h1><Link to="/" className="brand-link">ARCADE MILANO</Link></h1>
         </div>
         <nav aria-label="Navigazione principale">
           <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>
