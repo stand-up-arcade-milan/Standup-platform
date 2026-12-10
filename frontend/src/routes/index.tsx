@@ -100,20 +100,15 @@ function HomePage() {
       {errore && <p className="alert alert--error" role="alert">{errore}</p>}
 
       <section className="home-section home-manifesto">
-        <p className="eyebrow">TRE IDENTITÀ</p>
-        <h3>Convention, cultura, fiera</h3>
-        <p className="intro">
-          ARCADE Milano sta in piedi su tre colonne portanti: chi il gioco lo fa vivere,
-          chi lo pubblica e chi lo gioca.
-        </p>
-
+        {/* Sopra ogni colonna l'identita del festival, sotto chi la regge. */}
         <div className="colonnato">
           {[
-            { nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
-            { nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
-            { nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
+            { identita: 'Convention', nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
+            { identita: 'Cultura', nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
+            { identita: 'Fiera', nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
           ].map((colonna) => (
             <figure className="colonna" key={colonna.nome}>
+              <p className="colonna__identita">{colonna.identita}</p>
               <span className="colonna__capitello" aria-hidden="true" />
               <span className="colonna__fusto" aria-hidden="true">
                 <span /><span /><span /><span /><span />
@@ -126,8 +121,6 @@ function HomePage() {
             </figure>
           ))}
         </div>
-
-        <p className="manifesto-claim"><span>Entra</span><span>Scegli</span><span>Gioca</span></p>
       </section>
 
       <section className="home-section">
