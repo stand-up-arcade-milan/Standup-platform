@@ -290,11 +290,12 @@ public class PlatformApiController {
 
     private Object stand(HttpServletRequest r) {
         int year = edition(r);
+        // Il token serve solo a capire se filtrare sugli stand dell'espositore. Chi puo
+        // chiamare /stand lo decide authorize(); qui un token di altro tipo non va
+        // rifiutato, perche questo metodo serve anche la mappa, che e pubblica.
         String ownExhibitor=null;
-        if(r.getHeader("Authorization")!=null) {
-            Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","STAFF","DIREZIONE","AMMINISTRATORE","ESPOSITORE");
-            if("ESPOSITORE".equals(claims.get("role"))) ownExhibitor=String.valueOf(claims.get("idEspositore"));
-        }
+        Map<String,Object> claims=actorClaims(r);
+        if("ESPOSITORE".equals(claims.get("role"))) ownExhibitor=String.valueOf(claims.get("idEspositore"));
         return items(db.queryForList("""
                 SELECT s.codice, COALESCE(ps.padiglione,s.padiglione) AS padiglione,
                        COALESCE(ps.superficie_mq,s.superficie_mq) AS superficie_mq,
@@ -929,6 +930,12 @@ public class PlatformApiController {
 
     /** Contatore pubblico della home: gli ingressi di un'edizione passata, soli numeri aggregati. */
     private Object kpiPubblico(int year) {
+        // Si raccontano al pubblico solo le edizioni gia svolte o in corso: una ancora
+        // in preparazione non ha nulla da mostrare, nemmeno i conteggi di espositori e stand.
+        List<Map<String,Object>> edizione=db.queryForList("SELECT stato FROM arcade.edizione WHERE anno=?",year);
+        if(edizione.isEmpty()) throw new ApiFailure(404,"EDIZIONE_NON_TROVATA","L’edizione richiesta non esiste.");
+        Object stato=edizione.get(0).get("stato");
+        if(!"CONCLUSA".equals(stato)&&!"ATTIVA".equals(stato)) throw new ApiFailure(404,"EDIZIONE_NON_INIZIATA","I contatori pubblici esistono solo per le edizioni concluse o in corso.");
         List<Map<String,Object>> rows=db.queryForList("""
                 SELECT k.valore,k.unita,k.qualita,k.simulato,k.dimensioni->>'padiglione' AS padiglione,
                        l.calcolato_il,l.formula_versione

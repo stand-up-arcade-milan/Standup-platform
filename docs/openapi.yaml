@@ -1209,14 +1209,15 @@ paths:
   /kpi/pubblico:
     get:
       tags: [Pubblico, KPI]
-      summary: Restituisce gli ingressi pubblici di un'edizione passata
+      summary: Restituisce gli ingressi pubblici di un'edizione conclusa o in corso
       operationId: getKpiPubblico
       description: |
         Contatore aggregato per la home del portale: gli ingressi ai varchi
         (codice ingressi_effettivi) dell'edizione richiesta, letti dall'ultimo
         lotto KPI ricevuto da BAD. Se il lotto contiene il totale dell'edizione
         vale quello, altrimenti si sommano le osservazioni per padiglione.
-        Solo numeri aggregati di edizioni passate, nessun dato personale.
+        Solo numeri aggregati, nessun dato personale. Un'edizione ancora in
+        preparazione risponde 404: non ha contatori da mostrare.
       security: []
       parameters:
         - $ref: '#/components/parameters/Edizione'
@@ -1808,7 +1809,13 @@ components:
         logoUrl: { type: string, format: uri, nullable: true }
         categorie:
           type: array
-          items: { type: string }
+          description: Categorie dell'espositore, con codice e nome leggibile.
+          items:
+            type: object
+            required: [codice, nome]
+            properties:
+              codice: { type: string }
+              nome: { type: string }
         stand: { $ref: '#/components/schemas/Stand' }
         sitoWeb: { type: string, format: uri, nullable: true }
         inEvidenza: { type: boolean, default: false }

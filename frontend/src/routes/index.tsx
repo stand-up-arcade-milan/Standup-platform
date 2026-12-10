@@ -18,21 +18,6 @@ type KpiPubblico = { edizione: number; ingressi: number; espositori?: number | n
 
 const formatNumero = new Intl.NumberFormat('it-IT')
 
-const PERCHE: { titolo: string; testo: ReactNode }[] = [
-  {
-    titolo: 'Un festival, un solo portale',
-    testo: <>ARCADE riunisce gaming e cultura pop a Milano. Questo portale è il punto d'ingresso unico: <em>visitatori, espositori e staff</em> accedono tutti con email e password e vedono solo la propria area.</>,
-  },
-  {
-    titolo: 'Informazioni ufficiali',
-    testo: <>Date, sede e <em>avvisi pubblici</em> dell'organizzazione arrivano direttamente da qui: niente canali paralleli, le comunicazioni per i visitatori sono pubblicate in questa pagina.</>,
-  },
-  {
-    titolo: 'Un evento che si misura',
-    testo: <>Dietro le quinte, varchi, affluenza e turni del personale sono monitorati in tempo reale dall'organizzazione: <em>un evento più sicuro e più fluido</em> per chi visita.</>,
-  },
-]
-
 function HomePage() {
   const [edizioni, setEdizioni] = useState<Edizione[]>([])
   const [avvisi, setAvvisi] = useState<Avviso[]>([])
@@ -102,9 +87,10 @@ function HomePage() {
             Tre giorni di fiera, community e gioco: un unico portale per visitatori, espositori e staff,
             con le informazioni ufficiali dell'organizzazione sempre aggiornate.
           </p>
+          {/* Le due azioni del pubblico. L'accesso al portale sta in alto a destra,
+              dove si cerca, e qui non va ripetuto. */}
           <div className="cta-row">
-            <Link className="button button--lime" to="/accesso">Accedi al portale</Link>
-            <Link className="button button--dark" to="/registrazione">Registrati come visitatore</Link>
+            <Link className="button button--lime" to="/registrazione">Registrati come visitatore</Link>
             <Link className="button button--dark" to="/richiesta-stand">Richiedi uno stand</Link>
           </div>
           <p className="home-hero__nota">I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link>.</p>
@@ -113,15 +99,26 @@ function HomePage() {
 
       {errore && <p className="alert alert--error" role="alert">{errore}</p>}
 
-      <section className="home-section">
-        <p className="eyebrow">PERCHÉ VISITARE</p>
-        <h3>Perché venire ad ARCADE</h3>
-        <div className="why-grid">
-          {PERCHE.map((item) => (
-            <article className="why-card" key={item.titolo}>
-              <strong>{item.titolo}</strong>
-              <p>{item.testo}</p>
-            </article>
+      <section className="home-section home-manifesto">
+        {/* Sopra ogni colonna l'identita del festival, sotto chi la regge. */}
+        <div className="colonnato">
+          {[
+            { identita: 'Convention', nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
+            { identita: 'Cultura', nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
+            { identita: 'Fiera', nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
+          ].map((colonna) => (
+            <figure className="colonna" key={colonna.nome}>
+              <p className="colonna__identita">{colonna.identita}</p>
+              <span className="colonna__capitello" aria-hidden="true" />
+              <span className="colonna__fusto" aria-hidden="true">
+                <span /><span /><span /><span /><span />
+              </span>
+              <span className="colonna__base" aria-hidden="true" />
+              <figcaption>
+                <strong>{colonna.nome}</strong>
+                <span>{colonna.testo}</span>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>
@@ -165,19 +162,6 @@ function HomePage() {
       </section>
 
       <section className="home-section">
-        <p className="eyebrow">FAQ</p>
-        <h3>Domande frequenti</h3>
-        <div className="faq-list">
-          {faq.map((item) => (
-            <details key={item.domanda}>
-              <summary>{item.domanda}</summary>
-              <p>{item.risposta}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className="home-section">
         <p className="eyebrow">AVVISI PUBBLICI</p>
         <h3>Comunicazioni per i visitatori <span className="count-pill">{avvisi.length}</span></h3>
         {avvisi.length === 0
@@ -195,6 +179,43 @@ function HomePage() {
           )}
       </section>
 
+      <section className="home-section">
+        <p className="eyebrow">CONTATTI</p>
+        <h3>Scrivici</h3>
+        <div className="contatti-grid">
+          <article>
+            <strong>Diventa espositore</strong>
+            <p>Porta la tua azienda ad ARCADE Milano: raccontaci cosa presenti e di quanto spazio hai bisogno.</p>
+            <Link to="/richiesta-stand">Richiedi uno stand</Link>
+            <a href="mailto:espositori@arcademilano.invalid">espositori@arcademilano.invalid</a>
+          </article>
+          <article>
+            <strong>Visitatori</strong>
+            <p>Registrati per ricevere il programma e segnalare gli argomenti che ti interessano.</p>
+            <Link to="/registrazione">Registrati</Link>
+            <a href="mailto:info@arcademilano.invalid">info@arcademilano.invalid</a>
+          </article>
+          <article>
+            <strong>Stampa e partner</strong>
+            <p>Accrediti stampa, collaborazioni e proposte di sponsorizzazione per l’edizione in preparazione.</p>
+            <a href="mailto:stampa@arcademilano.invalid">stampa@arcademilano.invalid</a>
+          </article>
+        </div>
+        <p className="form-note">Gli indirizzi sono segnaposto di prova, da sostituire con quelli dell’organizzazione.</p>
+      </section>
+
+      <section className="home-section">
+        <p className="eyebrow">FAQ</p>
+        <h3>Domande frequenti</h3>
+        <div className="faq-list">
+          {faq.map((item) => (
+            <details key={item.domanda}>
+              <summary>{item.domanda}</summary>
+              <p>{item.risposta}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </section>
   )
 }

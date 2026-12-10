@@ -3031,6 +3031,46 @@
         }
       }
     },
+    "/kpi/pubblico": {
+      "get": {
+        "operationId": "GetKpiPubblico",
+        "summary": "Restituisce gli ingressi pubblici di un'edizione conclusa o in corso",
+        "description": "Contatore aggregato per la home del portale: gli ingressi ai varchi\n(codice ingressi_effettivi) dell'edizione richiesta, letti dall'ultimo\nlotto KPI ricevuto da BAD. Se il lotto contiene il totale dell'edizione\nvale quello, altrimenti si sommano le osservazioni per padiglione.\nSolo numeri aggregati, nessun dato personale. Un'edizione ancora in\npreparazione risponde 404: non ha contatori da mostrare.",
+        "tags": [
+          "Pubblico",
+          "KPI"
+        ],
+        "parameters": [
+          {
+            "name": "edizione",
+            "in": "query",
+            "required": true,
+            "type": "integer",
+            "minimum": 2024
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contatore pubblico dell'edizione",
+            "schema": {
+              "$ref": "#/definitions/KpiPubblico"
+            }
+          },
+          "400": {
+            "description": "Payload o filtro non valido",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          },
+          "500": {
+            "description": "Errore inatteso; la risposta non include dettagli interni o segreti",
+            "schema": {
+              "$ref": "#/definitions/Problem"
+            }
+          }
+        }
+      }
+    },
     "/avvisi": {
       "get": {
         "operationId": "ListAvvisi",
@@ -4419,8 +4459,21 @@
         },
         "categorie": {
           "type": "array",
+          "description": "Categorie dell'espositore, con codice e nome leggibile.",
           "items": {
-            "type": "string"
+            "type": "object",
+            "required": [
+              "codice",
+              "nome"
+            ],
+            "properties": {
+              "codice": {
+                "type": "string"
+              },
+              "nome": {
+                "type": "string"
+              }
+            }
           }
         },
         "stand": {
@@ -5959,6 +6012,8 @@
       "enum": [
         "visitatori_venduti",
         "ingressi_effettivi",
+        "biglietti_utilizzati",
+        "persone_da_biglietti_usati",
         "picco_presenza",
         "saturazione_pct",
         "visitatori_per_mq",
@@ -6053,6 +6108,64 @@
           "type": "boolean"
         },
         "nota": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "KpiPubblico": {
+      "type": "object",
+      "required": [
+        "edizione",
+        "ingressi"
+      ],
+      "properties": {
+        "edizione": {
+          "type": "integer",
+          "minimum": 2024
+        },
+        "ingressi": {
+          "type": "number",
+          "minimum": 0,
+          "x-nullable": true,
+          "description": "Ingressi ai varchi dell'edizione; null se BAD non ha ancora inviato un lotto per l'edizione"
+        },
+        "unita": {
+          "type": "string",
+          "x-nullable": true,
+          "example": "persone"
+        },
+        "espositori": {
+          "type": "integer",
+          "minimum": 0,
+          "x-nullable": true,
+          "description": "Espositori con stand assegnato nell'edizione richiesta"
+        },
+        "stand": {
+          "type": "integer",
+          "minimum": 0,
+          "x-nullable": true,
+          "description": "Stand assegnati nell'edizione richiesta"
+        },
+        "qualita": {
+          "type": "string",
+          "enum": [
+            "OK",
+            "ATTENZIONE",
+            "DA_VERIFICARE"
+          ],
+          "x-nullable": true
+        },
+        "simulato": {
+          "type": "boolean",
+          "x-nullable": true
+        },
+        "calcolatoIl": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "formulaVersione": {
           "type": "string",
           "x-nullable": true
         }

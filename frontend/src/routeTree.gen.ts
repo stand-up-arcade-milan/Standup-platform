@@ -17,6 +17,7 @@ import { Route as BiglietteriaRouteImport } from './routes/biglietteria'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as CommercialeRouteImport } from './routes/commerciale'
 import { Route as EspositoreRouteImport } from './routes/espositore'
+import { Route as EspositoriRouteImport } from './routes/espositori'
 import { Route as MappaRouteImport } from './routes/mappa'
 import { Route as OperativitaRouteImport } from './routes/operativita'
 import { Route as PannelloControlloRouteImport } from './routes/pannello-controllo'
@@ -64,6 +65,11 @@ const CommercialeRoute = CommercialeRouteImport.update({
 const EspositoreRoute = EspositoreRouteImport.update({
   id: '/espositore',
   path: '/espositore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EspositoriRoute = EspositoriRouteImport.update({
+  id: '/espositori',
+  path: '/espositori',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MappaRoute = MappaRouteImport.update({
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/calendario': typeof CalendarioRoute
   '/commerciale': typeof CommercialeRoute
   '/espositore': typeof EspositoreRoute
+  '/espositori': typeof EspositoriRoute
   '/mappa': typeof MappaRoute
   '/operativita': typeof OperativitaRoute
   '/pannello-controllo': typeof PannelloControlloRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/calendario': typeof CalendarioRoute
   '/commerciale': typeof CommercialeRoute
   '/espositore': typeof EspositoreRoute
+  '/espositori': typeof EspositoriRoute
   '/mappa': typeof MappaRoute
   '/operativita': typeof OperativitaRoute
   '/pannello-controllo': typeof PannelloControlloRoute
@@ -153,6 +161,7 @@ export interface FileRoutesById {
   '/calendario': typeof CalendarioRoute
   '/commerciale': typeof CommercialeRoute
   '/espositore': typeof EspositoreRoute
+  '/espositori': typeof EspositoriRoute
   '/mappa': typeof MappaRoute
   '/operativita': typeof OperativitaRoute
   '/pannello-controllo': typeof PannelloControlloRoute
@@ -173,6 +182,7 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/commerciale'
     | '/espositore'
+    | '/espositori'
     | '/mappa'
     | '/operativita'
     | '/pannello-controllo'
@@ -191,6 +201,7 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/commerciale'
     | '/espositore'
+    | '/espositori'
     | '/mappa'
     | '/operativita'
     | '/pannello-controllo'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '/calendario'
     | '/commerciale'
     | '/espositore'
+    | '/espositori'
     | '/mappa'
     | '/operativita'
     | '/pannello-controllo'
@@ -228,6 +240,7 @@ export interface RootRouteChildren {
   CalendarioRoute: typeof CalendarioRoute
   CommercialeRoute: typeof CommercialeRoute
   EspositoreRoute: typeof EspositoreRoute
+  EspositoriRoute: typeof EspositoriRoute
   MappaRoute: typeof MappaRoute
   OperativitaRoute: typeof OperativitaRoute
   PannelloControlloRoute: typeof PannelloControlloRoute
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/espositore'
       fullPath: '/espositore'
       preLoaderRoute: typeof EspositoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/espositori': {
+      id: '/espositori'
+      path: '/espositori'
+      fullPath: '/espositori'
+      preLoaderRoute: typeof EspositoriRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mappa': {
@@ -364,6 +384,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalendarioRoute: CalendarioRoute,
   CommercialeRoute: CommercialeRoute,
   EspositoreRoute: EspositoreRoute,
+  EspositoriRoute: EspositoriRoute,
   MappaRoute: MappaRoute,
   OperativitaRoute: OperativitaRoute,
   PannelloControlloRoute: PannelloControlloRoute,

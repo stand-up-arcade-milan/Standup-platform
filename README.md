@@ -58,9 +58,9 @@ flowchart LR
 
     TICKET["Biglietteria esterna"]
     TURN["Tornelli e lettori"]
-    SENS["Sensori di peso agli stand<br/>simulati nella demo"]
-    PED["Pedane conta-persone nei padiglioni<br/>simulate nella demo"]
-    AI["Sensori AI agli stand<br/>simulati nella demo"]
+    SENS["Sensori di peso agli stand<br/>simulati"]
+    PED["Pedane conta-persone nei padiglioni<br/>simulate"]
+    AI["Sensori AI agli stand<br/>simulati"]
     HIST["Dati storici 2024 e 2025"]
 
     D --> BI
@@ -398,7 +398,7 @@ Servono le risposte prima di scrivere codice.
 <a id="roadmap"></a>
 ## Piano di consegna
 
-Dal kickoff del 16 ottobre alla presentazione finale dell'11 dicembre 2026, in cinque fasi.
+Dal kickoff del 16 ottobre alla presentazione finale dell'11 dicembre 2026, ore 14, in cinque fasi.
 
 ```mermaid
 gantt
@@ -447,7 +447,7 @@ gantt
     section Fase 4 · Chiusura e consegna
     Test end-to-end delle tre fasi        :e1, 2026-12-09, 2026-12-10
     README, API e repository              :e2, 2026-12-08, 2026-12-10
-    Prove della demo dal vivo             :e3, 2026-12-10, 2026-12-10
+    Prove della presentazione             :e3, 2026-12-10, 2026-12-11
     Presentazione finale e consegna       :milestone, m4, 2026-12-11, 0d
 ```
 
@@ -492,7 +492,7 @@ Il team è organizzato nelle aree BID e BAD, più alcune responsabilità trasver
 
 - **Project Manager / Team Lead**: contatto con il committente, aggiornamento settimanale scritto, Gantt, rischi e decisioni.
 - **Sicurezza e privacy**: privacy by design, controlli su API e Power BI, separazione dei dati degli espositori, protezione dei dati personali.
-- **Git, documentazione e QA**: repository e README, contratto API, criteri di revisione, test tra i client e preparazione della demo.
+- **Git, documentazione e QA**: repository e README, contratto API, criteri di revisione, test tra i client e preparazione della presentazione.
 
 <a id="milestone"></a>
 ## Milestone
@@ -501,7 +501,7 @@ Il team è organizzato nelle aree BID e BAD, più alcune responsabilità trasver
 | --- | --- |
 | 6 novembre 2026 · SAL 1 | Requisiti e KPI approvati dal cliente |
 | 4 dicembre 2026 · SAL 2 | Edizioni 2024 e 2025 caricate, API base e un contratto 2026 dalla pratica alla firma |
-| 11 dicembre 2026 · Presentazione finale | Demo dal vivo delle tre fasi, repository unico e documentazione |
+| 11 dicembre 2026, ore 14 · Presentazione finale | Le tre fasi della fiera mostrate dal vivo, repository unico e documentazione |
 
 Il team manda al cliente un aggiornamento scritto il 20 e il 27 novembre e l'11 dicembre.
 
@@ -546,6 +546,7 @@ Branch di lavoro:
 - [Requisiti del frontend](docs/frontend-portale.md): home, accesso per ruolo, area espositore, elenco con filtri, avvisi e dati da aggiungere, con le idee tratte da due portali fieristici.
 - [Schede delle schermate](docs/schermate/README.md): contenuti, azioni, ruoli, stati e API previsti per ciascuna schermata React, Power Apps e Power BI.
 - [CI/CD GitHub Actions](docs/ci-cd.md): controlli automatici su push/PR, smoke check Docker Compose e pubblicazione versionata delle immagini su GHCR.
+- [Avvio su un altro computer](docs/avvio-su-altra-macchina.md): come ottenere il progetto completo, dati e account compresi, su una macchina diversa da quella in cui è stato caricato il database.
 - [Stato progetto e handoff](docs/stato-progetto.md): stato aggiornato, decisioni condivise, servizi locali, procedure di verifica e prossimi passi.
 - [Collection Postman BID-BAD](postman/standup-platform-bid-bad.postman_collection.json): test degli export BID, dell'autorizzazione e dell'invio idempotente dei KPI.
 - [Dati storici](docs/dati-storici.md): i dati delle edizioni 2024 e 2025, che cosa permettono di calcolare, le anomalie e l'importazione con `scripts/dati/importa_storici.py`.
@@ -572,9 +573,11 @@ Codici ed esportazioni: [palette colori](docs/palette-colori.md).
 <a id="stato-del-progetto"></a>
 ## Stato del progetto
 
-SAL 1 risulta chiuso. I dati storici sono stati importati e riconciliati nel database Docker locale; le fonti cliente e il volume non sono inclusi in Git. Il backend implementa le 56 operazioni OpenAPI su 52 percorsi e la UI React implementa le schermate 4, 5 e 6 (`/commerciale`, `/espositore`, `/scansione`). La CI esegue 15 test Java, verifica tutte le operazioni e prova tre flussi integrati a livello API con fixture sintetici. Stato e limiti sono documentati in [stato progetto](docs/stato-progetto.md) e [CI/CD](docs/ci-cd.md).
+SAL 1 e SAL 2 sono chiusi. I dati storici del cliente sono importati e riconciliati nel database Docker locale; le fonti e il volume non sono inclusi in Git. Il backend implementa le 60 operazioni OpenAPI su 56 percorsi; la CI esegue 18 test Java, invoca tutte le operazioni e prova tre flussi integrati a livello API con fixture sintetici. Stato e limiti sono documentati in [stato progetto](docs/stato-progetto.md) e [CI/CD](docs/ci-cd.md).
 
-La consegna complessiva non è ancora chiusa: restano la revisione BID–BAD dei KPI, le applicazioni Power Apps/Power Automate/Power BI, gli adapter per i dispositivi reali, la demo interamente integrata e le decisioni operative/privacy elencate nell’handoff. Le schermate 7–9 sono specifiche senza codice; le schermate 1–3 sono assegnate a `MDL-CNAKE`. Al controllo dell’08/11/2026 GitHub mostra 13 issue chiuse e 28 aperte su 41. I test E2E correnti coprono i flussi API, non una sessione browser o le integrazioni esterne.
+Tutte e nove le schermate sono implementate in React e condividono una sola sessione, aperta da `/accesso`: il menu e le aree protette seguono il ruolo del token, che il server verifica a ogni richiesta. Accanto ci sono le pagine pubbliche, senza accesso: home, registrazione visitatori, richiesta stand, sede, calendario e biglietteria.
+
+Restano aperti: le applicazioni Power Apps, Power Automate e Power BI, che non sono nel repository; gli adapter per i dispositivi reali, oggi coperti dal simulatore; le decisioni operative e privacy elencate nell’handoff. I test end-to-end coprono i flussi API, non una sessione browser o le integrazioni esterne. Per il conteggio aggiornato delle issue fa fede [GitHub](https://github.com/stand-up-arcade-milan/Standup-platform/issues).
 
 ## Schermate completate per gli incarichi 7–9
 

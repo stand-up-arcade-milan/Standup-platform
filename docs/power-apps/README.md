@@ -80,4 +80,10 @@ Esportare l'app da Power Apps → **Soluzioni** → seleziona la soluzione → *
 
 ## Rigenerare il connettore
 
-Se cambia il contratto API: `python scripts/powerapps/genera_connettore.py`, poi in Power Apps si apre il connettore e si sostituisce il file con **Aggiorna da OpenAPI**.
+Se cambia il contratto API, rigenerate il connettore e sostituite il file in Power Apps
+con **Aggiorna da OpenAPI**:
+
+```bash
+pip install -r scripts/powerapps/requirements.txt
+python scripts/powerapps/genera_connettore.py
+```
