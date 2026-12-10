@@ -546,6 +546,7 @@ Branch di lavoro:
 - [Requisiti del frontend](docs/frontend-portale.md): home, accesso per ruolo, area espositore, elenco con filtri, avvisi e dati da aggiungere, con le idee tratte da due portali fieristici.
 - [Schede delle schermate](docs/schermate/README.md): contenuti, azioni, ruoli, stati e API previsti per ciascuna schermata React, Power Apps e Power BI.
 - [CI/CD GitHub Actions](docs/ci-cd.md): controlli automatici su push/PR, smoke check Docker Compose e pubblicazione versionata delle immagini su GHCR.
+- [Avvio su un altro computer](docs/avvio-su-altra-macchina.md): come ottenere il progetto completo, dati e account compresi, su una macchina diversa da quella in cui è stato caricato il database.
 - [Stato progetto e handoff](docs/stato-progetto.md): stato aggiornato, decisioni condivise, servizi locali, procedure di verifica e prossimi passi.
 - [Collection Postman BID-BAD](postman/standup-platform-bid-bad.postman_collection.json): test degli export BID, dell'autorizzazione e dell'invio idempotente dei KPI.
 - [Dati storici](docs/dati-storici.md): i dati delle edizioni 2024 e 2025, che cosa permettono di calcolare, le anomalie e l'importazione con `scripts/dati/importa_storici.py`.

@@ -54,3 +54,6 @@ venv/
 
 # Password degli account di prova, condivise fuori da Git
 scripts/presentazione/password.env
+
+# Esportazione del database per il passaggio tra computer
+arcade-presentazione.dump
