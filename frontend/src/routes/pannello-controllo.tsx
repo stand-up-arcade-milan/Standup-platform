@@ -32,10 +32,20 @@ export const Route = createFileRoute('/pannello-controllo')({
 })
 
 /** Formatta il valore di un indicatore insieme alla sua unità di misura. */
+/** Le unità arrivano come codici: qui diventano leggibili. */
+const unitaLeggibili: Record<string, string> = {
+  percentuale: '%',
+  euro: '€',
+  euro_per_mq: '€/m²',
+  persone_per_mq: 'persone/m²',
+}
+
 function formatKpi(observation: KpiObservation | null): string {
   if (!observation) return '—'
   const value = observation.valore.toLocaleString('it-IT', { maximumFractionDigits: 2 })
-  return observation.unita ? `${value} ${observation.unita}` : value
+  if (!observation.unita) return value
+  const unita = unitaLeggibili[observation.unita] ?? observation.unita
+  return unita === '%' || unita === '€' ? `${value}${unita}` : `${value} ${unita}`
 }
 
 /** Intervallo di default: ultimi 30 giorni. */
