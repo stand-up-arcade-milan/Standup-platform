@@ -47,7 +47,7 @@ body { background: radial-gradient(ellipse at 83% 0%, #2b2330 0, var(--ink) 50re
 .topbar h1 { display: flex; gap: .7rem; align-items: center; font-size: 1.45rem; letter-spacing: -.04em; }
 .topbar .eyebrow { color: #a9a1ae; font-size: .63rem; }
 .brand-mark { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .7rem; background: var(--lime); color: var(--ink); font-size: 1.1rem; font-weight: 900; }
-.topbar nav { gap: .35rem; }
+.topbar nav { gap: .35rem; align-items: center; }
 .topbar nav a { border: 1px solid transparent; color: #c8c2ce; font-size: .84rem; font-weight: 600; }
 .topbar nav a.active { color: var(--ink); background: var(--lime); }
 .topbar nav a:hover:not(.active) { border-color: #655a69; color: var(--paper); }
@@ -492,7 +492,8 @@ textarea:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px
 
 /* Tendine del menu pubblico */
 .tendina { position: relative; }
-.tendina__bottone { display: inline-flex; align-items: center; gap: .3rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.tendina__bottone { display: inline-flex; align-items: center; gap: .3rem; padding: .55rem .75rem; border: 1px solid transparent; border-radius: .5rem; background: transparent; color: #c8c2ce; font-family: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.tendina__bottone:hover { border-color: #655a69; color: var(--paper); }
 .tendina__bottone:hover, .tendina__bottone[aria-expanded="true"] { color: var(--lime); }
 .tendina__freccia { font-size: .6em; }
 .tendina__pannello { position: absolute; top: calc(100% + .7rem); left: 0; z-index: 30; display: grid; gap: .1rem; min-width: 250px; padding: .5rem; border: 1px solid var(--line); border-radius: .8rem; background: #1b161e; box-shadow: 0 18px 40px #00000066; }

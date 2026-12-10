@@ -44,7 +44,6 @@ const MENU_PUBBLICO = [
       { to: '/calendario', label: 'Calendario', nota: 'Le giornate dell’edizione' },
       { to: '/sede', label: 'Sede', nota: 'Dove si tiene e come arrivare' },
       { to: '/espositori', label: 'Espositori', nota: 'Chi trovi in fiera' },
-      { to: '/mappa', label: 'Mappa', nota: 'Padiglioni e stand' },
     ],
   },
   {
@@ -113,6 +112,8 @@ function Shell() {
           {MENU_PUBBLICO.map((gruppo) => (
             <Tendina key={gruppo.etichetta} etichetta={gruppo.etichetta} voci={gruppo.voci} />
           ))}
+          {/* La mappa resta diretta: in fiera si apre di continuo, e un clic in piu si sente. */}
+          <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>
           {visible.map((item) => (
             <Link key={item.to} to={item.to} activeProps={{ className: 'active' }}>
               {item.label}
