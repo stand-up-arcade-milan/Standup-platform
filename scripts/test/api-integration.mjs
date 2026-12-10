@@ -257,6 +257,7 @@ expect(exhibitorKpi.body?.items?.some((item) => item.codice === 'mql'), 'portale
 await call('getKpiLeadMagnet', 'GET', '/kpi/lead-magnet?edizione=2026&fonte=CI_SINTETICA', 'DIREZIONE', undefined, 200)
 const publicKpi = await call('getKpiPubblico', 'GET', '/kpi/pubblico?edizione=2026', null, undefined, 200)
 expect(publicKpi.body?.ingressi === 1, `KPI pubblico: atteso 1 ingresso dal lotto CI, ricevuti ${publicKpi.body?.ingressi}`)
+expect((publicKpi.body?.espositori ?? 0) >= 1 && (publicKpi.body?.stand ?? 0) >= 1, 'KPI pubblico: conteggi espositori o stand vuoti')
 
 // Exhibitor portal: tenant isolation, own documents/contacts, report KPI and PREMIUM estimate.
 await call('getMioEspositore', 'GET', '/espositori/me?edizione=2026', 'EXHIBITOR', undefined, 200)

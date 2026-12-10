@@ -2306,6 +2306,8 @@ components:
         edizione: { type: integer, minimum: 2024 }
         ingressi: { type: number, minimum: 0, nullable: true, description: Ingressi ai varchi dell'edizione; null se BAD non ha ancora inviato un lotto per l'edizione }
         unita: { type: string, nullable: true, example: persone }
+        espositori: { type: integer, minimum: 0, nullable: true, description: Espositori con stand assegnato nell'edizione richiesta }
+        stand: { type: integer, minimum: 0, nullable: true, description: Stand assegnati nell'edizione richiesta }
         qualita: { type: string, enum: [OK, ATTENZIONE, DA_VERIFICARE], nullable: true }
         simulato: { type: boolean, nullable: true }
         calcolatoIl: { type: string, format: date-time, nullable: true }

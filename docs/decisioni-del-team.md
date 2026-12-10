@@ -20,7 +20,7 @@ Scelte prese dal team Stand Up dove i dati o il brief non davano una risposta. O
 | Codici SCUOLA e STUDENTI | Tenuti come tracciamento del canale |
 | Biglietti inesistenti e riutilizzi | Ingressi rifiutati, mai visitatori |
 | Contratti senza espositore univoco | Non attribuiti per supposizione: restano fuori dai report per espositore |
-| Numeri pubblici della home | La FAQ mostra gli ingressi ai varchi dell’edizione precedente letti da `GET /kpi/pubblico`: si dice “ingressi”, mai “visitatori”; senza un lotto BAD resta il messaggio riservato |
+| Numeri pubblici della home | La FAQ mostra gli ingressi ai varchi dell’edizione precedente letti da `GET /kpi/pubblico`: si dice “ingressi”, mai “visitatori”; senza un lotto BAD resta il messaggio riservato. Il totale conta le letture valide ai varchi (2025: 54.597), non le persone pesate per categoria di biglietto; espositori e stand sono le assegnazioni dell’anno |
 
 ## KPI e integrazione con BAD
 
