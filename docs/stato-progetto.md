@@ -1,6 +1,6 @@
 # Stato progetto e handoff
 
-Aggiornato il 08/11/2026. Punto di partenza per BID, BAD e per chi continua il lavoro sul repository. Aggiornare questo file quando cambiano architettura, responsabilita, servizi disponibili o procedure di verifica.
+Aggiornato il 10/12/2026. Punto di partenza per BID, BAD e per chi continua il lavoro sul repository. Aggiornare questo file quando cambiano architettura, responsabilita, servizi disponibili o procedure di verifica.
 
 ## Sintesi
 
@@ -9,7 +9,7 @@ Aggiornato il 08/11/2026. Punto di partenza per BID, BAD e per chi continua il l
 - Stack deciso: Java 21 e Spring Boot; PostgreSQL; React e TypeScript con Bun, Vite e TanStack Router; Docker Compose per l'avvio locale.
 - Le schermate 4, 5 e 6 sono implementate in React: `/commerciale`, `/espositore`, `/scansione`. La schermata 1 (`/accesso`) entra come ingresso unico con sessione e ruoli; la 3 è disponibile come `/operativita`. Nel pacchetto revisionato le API per accessi, mappa e KPI erano già presenti in parte, mentre mancavano le interfacce dedicate; questa revisione aggiunge `/accessi`, `/mappa` e `/report`.
 - La home pubblica (`/`) è la landing del portale: edizione attiva con date e sede, sezione «perché visitare», blocco «in pratica» su griglia 2×2 (dove/quando/biglietti ed edizione precedente), FAQ e avvisi ai visitatori, senza numeri inventati: ingressi, espositori e stand arrivano da `GET /kpi/pubblico` (V033).
-- `docs/openapi.yaml` è il contratto condiviso: descrive 55 percorsi e 59 operazioni. La suite di integrazione invoca tutte le operationId e fallisce se il contratto aggiunge un’operazione senza test; restano da concordare congiuntamente i KPI nell’[issue #10](https://github.com/stand-up-arcade-milan/Standup-platform/issues/10).
+- `docs/openapi.yaml` è il contratto condiviso: descrive 56 percorsi e 60 operazioni. La suite di integrazione invoca tutte le operationId e fallisce se il contratto aggiunge un’operazione senza test; restano da concordare congiuntamente i KPI nell’[issue #10](https://github.com/stand-up-arcade-milan/Standup-platform/issues/10).
 
 ## Lavoro completato
 
@@ -144,7 +144,7 @@ Il repository contiene 41 issue: 13 chiuse e 28 aperte. Il milestone Fase 1 è s
 
 Il Gantt è uno snapshot precedente: riporta 11/38 issue completate, mentre GitHub ne mostra 13 chiuse. Il calendario vincolante è stato aggiornato: **SAL 2 il 4 dicembre 2026, presentazione finale anticipata all’11 dicembre 2026** (in precedenza il 17). Il Gantt nel README è stato riallineato di conseguenza, comprimendo la coda della Fase 3 e tutta la Fase 4 nella finestra 4–11 dicembre. Restano da aggiornare: il milestone GitHub Fase 4 (va spostato dal 17 all’11 dicembre), l’issue #24 (periodo 13 novembre), l’issue #40 (periodo 4 dicembre) e l’issue #39, intitolata “11/12” ma con periodo ancora sul 3 dicembre, ora coerente con il titolo.
 
-L’issue #10 è aperta: il suo testo conta 53 operazioni, mentre il contratto corrente ne descrive 58 su 54 percorsi. Restano l’approvazione BID–BAD di KPI e dimensioni e la separazione dello schema pubblico `Stand`; il campo prezzo viene restituito nullo, ma resta nel contratto. L’issue elenca inoltre discrepanze ormai superate: controllarle contro V001–V026 prima di trattarle come difetti attuali.
+L’issue #10 è aperta: il suo testo conta 53 operazioni, mentre il contratto corrente ne descrive 60 su 56 percorsi. Restano l’approvazione BID–BAD di KPI e dimensioni e la separazione dello schema pubblico `Stand`; il campo prezzo viene restituito nullo, ma resta nel contratto. L’issue elenca inoltre discrepanze ormai superate: controllarle contro V001–V033 prima di trattarle come difetti attuali.
 
 Le issue #17, #30 e parte delle #32/#34 hanno già implementazioni e test nel repository; #36 è coperta solo per i flussi API sintetici. Le issue restano aperte finché i responsabili non verificano i deliverable e aggiornano lo stato su GitHub.
 

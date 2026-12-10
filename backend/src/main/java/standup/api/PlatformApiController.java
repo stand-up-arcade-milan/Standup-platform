@@ -929,6 +929,12 @@ public class PlatformApiController {
 
     /** Contatore pubblico della home: gli ingressi di un'edizione passata, soli numeri aggregati. */
     private Object kpiPubblico(int year) {
+        // Si raccontano al pubblico solo le edizioni gia svolte o in corso: una ancora
+        // in preparazione non ha nulla da mostrare, nemmeno i conteggi di espositori e stand.
+        List<Map<String,Object>> edizione=db.queryForList("SELECT stato FROM arcade.edizione WHERE anno=?",year);
+        if(edizione.isEmpty()) throw new ApiFailure(404,"EDIZIONE_NON_TROVATA","L’edizione richiesta non esiste.");
+        Object stato=edizione.get(0).get("stato");
+        if(!"CONCLUSA".equals(stato)&&!"ATTIVA".equals(stato)) throw new ApiFailure(404,"EDIZIONE_NON_INIZIATA","I contatori pubblici esistono solo per le edizioni concluse o in corso.");
         List<Map<String,Object>> rows=db.queryForList("""
                 SELECT k.valore,k.unita,k.qualita,k.simulato,k.dimensioni->>'padiglione' AS padiglione,
                        l.calcolato_il,l.formula_versione

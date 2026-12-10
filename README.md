@@ -572,9 +572,11 @@ Codici ed esportazioni: [palette colori](docs/palette-colori.md).
 <a id="stato-del-progetto"></a>
 ## Stato del progetto
 
-SAL 1 risulta chiuso. I dati storici sono stati importati e riconciliati nel database Docker locale; le fonti cliente e il volume non sono inclusi in Git. Il backend implementa le 56 operazioni OpenAPI su 52 percorsi e la UI React implementa le schermate 4, 5 e 6 (`/commerciale`, `/espositore`, `/scansione`). La CI esegue 15 test Java, verifica tutte le operazioni e prova tre flussi integrati a livello API con fixture sintetici. Stato e limiti sono documentati in [stato progetto](docs/stato-progetto.md) e [CI/CD](docs/ci-cd.md).
+SAL 1 e SAL 2 sono chiusi. I dati storici del cliente sono importati e riconciliati nel database Docker locale; le fonti e il volume non sono inclusi in Git. Il backend implementa le 60 operazioni OpenAPI su 56 percorsi; la CI esegue 18 test Java, invoca tutte le operazioni e prova tre flussi integrati a livello API con fixture sintetici. Stato e limiti sono documentati in [stato progetto](docs/stato-progetto.md) e [CI/CD](docs/ci-cd.md).
 
-La consegna complessiva non è ancora chiusa: restano la revisione BID–BAD dei KPI, le applicazioni Power Apps/Power Automate/Power BI, gli adapter per i dispositivi reali, la demo interamente integrata e le decisioni operative/privacy elencate nell’handoff. Le schermate 7–9 sono specifiche senza codice; le schermate 1–3 sono assegnate a `MDL-CNAKE`. Al controllo dell’08/11/2026 GitHub mostra 13 issue chiuse e 28 aperte su 41. I test E2E correnti coprono i flussi API, non una sessione browser o le integrazioni esterne.
+Tutte e nove le schermate sono implementate in React e condividono una sola sessione, aperta da `/accesso`: il menu e le aree protette seguono il ruolo del token, che il server verifica a ogni richiesta. Accanto ci sono le pagine pubbliche, senza accesso: home, registrazione visitatori, richiesta stand, sede, calendario e biglietteria.
+
+Restano aperti: le applicazioni Power Apps, Power Automate e Power BI, che non sono nel repository; gli adapter per i dispositivi reali, oggi coperti dal simulatore; le decisioni operative e privacy elencate nell’handoff. I test end-to-end coprono i flussi API, non una sessione browser o le integrazioni esterne. Per il conteggio aggiornato delle issue fa fede [GitHub](https://github.com/stand-up-arcade-milan/Standup-platform/issues).
 
 ## Schermate completate per gli incarichi 7–9
 
