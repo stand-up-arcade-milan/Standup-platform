@@ -26,42 +26,44 @@ FILE = {
 }
 
 
+CONTROLLI_MIGRAZIONE = {
+    "V001": ["SELECT to_regclass('arcade.edizione') IS NOT NULL",
+             "SELECT to_regclass('arcade.biglietto') IS NOT NULL",
+             "SELECT to_regclass('arcade.accesso') IS NOT NULL"],
+    "V002": ["SELECT (SELECT count(*) FROM arcade.edizione WHERE anno IN (2024,2025)) = 2",
+             "SELECT (SELECT count(*) FROM arcade.categoria_biglietto) = 8",
+             "SELECT (SELECT count(*) FROM arcade.canale_vendita) = 3"],
+    "V003": ["SELECT to_regclass('arcade.v_registro_anomalie') IS NOT NULL",
+             "SELECT to_regclass('arcade.v_stand_riepilogo') IS NOT NULL",
+             "SELECT to_regclass('arcade.v_ingressi_per_ora') IS NOT NULL"],
+    "V004": ["SELECT count(*) = 2 FROM pg_roles WHERE rolname IN ('arcade_lettura','arcade_dati_personali')"],
+    "V005": ["SELECT to_regclass('arcade.dizionario_dati') IS NOT NULL"],
+    "V006": ["SELECT count(*) > 0 FROM pg_policies WHERE schemaname='arcade' AND tablename='contatto_stand'"],
+    "V007": ["SELECT to_regclass('arcade.passaggio_pedana') IS NOT NULL",
+             "SELECT to_regclass('arcade.lead_magnet') IS NOT NULL",
+             "SELECT to_regclass('arcade.v_mql_stand') IS NOT NULL"],
+    "V008": ["SELECT to_regclass('arcade.scansione_stand') IS NOT NULL",
+             "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='edizione' AND column_name='sede')",
+             "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='accesso' AND column_name='motivo_rifiuto')"],
+    "V009": ["SELECT to_regclass('arcade.pratica') IS NOT NULL",
+             "SELECT to_regclass('arcade.invito_espositore') IS NOT NULL",
+             "SELECT to_regclass('arcade.v_pratica') IS NOT NULL"],
+    "V010": ["SELECT to_regclass('arcade.espositore_riservato') IS NOT NULL",
+             "SELECT to_regclass('arcade.planimetria_stand') IS NOT NULL",
+             "SELECT to_regclass('arcade.contratto_storico') IS NOT NULL"],
+    "V011": ["SELECT to_regclass('arcade.acquisizione_evento') IS NOT NULL",
+             "SELECT to_regclass('arcade.recupero_password') IS NOT NULL",
+             "SELECT to_regclass('arcade.revoca_registrazione_visitatore') IS NOT NULL"],
+    "V012": ["SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='contatto_stand' AND column_name='consenso_espositori')",
+             "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='scansione_stand' AND column_name='id_lead_magnet')"],
+    "V013": ["SELECT is_nullable='YES' FROM information_schema.columns WHERE table_schema='arcade' AND table_name='documento_pratica' AND column_name='url'"],
+    "V014": ["SELECT count(*) = 2 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname='arcade' AND p.proname IN ('pratica_controlla','pratica_alla_firma') AND p.proconfig IS NOT NULL"],
+}
+
+
 def migration_state(con, version):
     """Riconosce migrazioni già eseguite da initdb, anche senza il registro locale."""
-    checks = {
-        "V001": ["SELECT to_regclass('arcade.edizione') IS NOT NULL",
-                 "SELECT to_regclass('arcade.biglietto') IS NOT NULL",
-                 "SELECT to_regclass('arcade.accesso') IS NOT NULL"],
-        "V002": ["SELECT (SELECT count(*) FROM arcade.edizione WHERE anno IN (2024,2025)) = 2",
-                 "SELECT (SELECT count(*) FROM arcade.categoria_biglietto) = 8",
-                 "SELECT (SELECT count(*) FROM arcade.canale_vendita) = 3"],
-        "V003": ["SELECT to_regclass('arcade.v_registro_anomalie') IS NOT NULL",
-                 "SELECT to_regclass('arcade.v_stand_riepilogo') IS NOT NULL",
-                 "SELECT to_regclass('arcade.v_ingressi_per_ora') IS NOT NULL"],
-        "V004": ["SELECT count(*) = 2 FROM pg_roles WHERE rolname IN ('arcade_lettura','arcade_dati_personali')"],
-        "V005": ["SELECT to_regclass('arcade.dizionario_dati') IS NOT NULL"],
-        "V006": ["SELECT count(*) > 0 FROM pg_policies WHERE schemaname='arcade' AND tablename='contatto_stand'"],
-        "V007": ["SELECT to_regclass('arcade.passaggio_pedana') IS NOT NULL",
-                 "SELECT to_regclass('arcade.lead_magnet') IS NOT NULL",
-                 "SELECT to_regclass('arcade.v_mql_stand') IS NOT NULL"],
-        "V008": ["SELECT to_regclass('arcade.scansione_stand') IS NOT NULL",
-                 "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='edizione' AND column_name='sede')",
-                 "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='accesso' AND column_name='motivo_rifiuto')"],
-        "V009": ["SELECT to_regclass('arcade.pratica') IS NOT NULL",
-                 "SELECT to_regclass('arcade.invito_espositore') IS NOT NULL",
-                 "SELECT to_regclass('arcade.v_pratica') IS NOT NULL"],
-        "V010": ["SELECT to_regclass('arcade.espositore_riservato') IS NOT NULL",
-                 "SELECT to_regclass('arcade.planimetria_stand') IS NOT NULL",
-                 "SELECT to_regclass('arcade.contratto_storico') IS NOT NULL"],
-        "V011": ["SELECT to_regclass('arcade.acquisizione_evento') IS NOT NULL",
-                 "SELECT to_regclass('arcade.recupero_password') IS NOT NULL",
-                 "SELECT to_regclass('arcade.revoca_registrazione_visitatore') IS NOT NULL"],
-        "V012": ["SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='contatto_stand' AND column_name='consenso_espositori')",
-                 "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='arcade' AND table_name='scansione_stand' AND column_name='id_lead_magnet')"],
-        "V013": ["SELECT is_nullable='YES' FROM information_schema.columns WHERE table_schema='arcade' AND table_name='documento_pratica' AND column_name='url'"],
-        "V014": ["SELECT count(*) = 2 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname='arcade' AND p.proname IN ('pratica_controlla','pratica_alla_firma') AND p.proconfig IS NOT NULL"],
-    }
-    values = [bool(con.execute(query).fetchone()[0]) for query in checks[version]]
+    values = [bool(con.execute(query).fetchone()[0]) for query in CONTROLLI_MIGRAZIONE[version]]
     if all(values):
         return "present"
     if any(values):
@@ -79,12 +81,27 @@ def applica_migrazioni(con):
     con.execute("""CREATE TABLE IF NOT EXISTS public.schema_migrazioni (
         versione text PRIMARY KEY, applicata_il timestamptz NOT NULL DEFAULT now())""")
     con.commit()
+    percorsi = sorted((RADICE / "database" / "migrations").glob("V*.sql"))
+    registro_vuoto = con.execute("SELECT count(*) = 0 FROM public.schema_migrazioni").fetchone()[0]
+    schema_presente = con.execute("SELECT to_regclass('arcade.edizione') IS NOT NULL").fetchone()[0]
+    if registro_vuoto and schema_presente:
+        # Lo schema lo ha creato l'immagine Docker del database, che esegue in ordine
+        # tutte le migrazioni: qui basta registrarle, senza riapplicarle.
+        with con.transaction():
+            for path in percorsi:
+                con.execute("INSERT INTO public.schema_migrazioni (versione) VALUES (%s) ON CONFLICT DO NOTHING",
+                            (path.name.split("__", 1)[0],))
+        return []
     applicate = []
-    for path in sorted((RADICE / "database" / "migrations").glob("V*.sql")):
+    for path in percorsi:
         version = path.name.split("__", 1)[0]
         if con.execute("SELECT 1 FROM public.schema_migrazioni WHERE versione = %s", (version,)).fetchone():
             con.commit()
             continue
+        if version not in CONTROLLI_MIGRAZIONE:
+            raise RuntimeError(
+                f"Non c'è un controllo di presenza per {version}. Ricreare il database con "
+                "docker compose up, che applica tutte le migrazioni, poi rilanciare l'importazione.")
         state = migration_state(con, version)
         con.commit()
         if state == "partial":
