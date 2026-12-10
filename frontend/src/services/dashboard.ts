@@ -37,7 +37,7 @@ export async function fetchKpiItems(edizione: number): Promise<KpiObservation[]>
   return data.items ?? []
 }
 
-/** Etichette leggibili per i codici di affluenza restituiti da BID. */
+/** Etichette leggibili per i codici di affluenza. */
 const etichetteAffluenza: Record<string, string> = {
   ingressi_effettivi: 'Ingressi effettivi',
   picco_presenza: 'Picco di presenza',

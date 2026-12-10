@@ -1,12 +1,12 @@
 /**
  * Tipi del pannello di controllo direzione.
  *
- * Rispecchiano le risposte reali delle API BID (docs/openapi.yaml: KpiObservation,
+ * Rispecchiano le risposte delle API della piattaforma (docs/openapi.yaml: KpiObservation,
  * KpiResponse). Il backend camelizza tutte le risposte, quindi i campi arrivano in
  * camelCase anche se in tabella sono in snake_case.
  */
 
-/** Qualità dichiarata da BID per una singola osservazione. */
+/** Qualità dichiarata per una singola osservazione. */
 export type KpiQuality = 'OK' | 'ATTENZIONE' | 'DA_VERIFICARE'
 
 /** Singola osservazione KPI restituita da GET /kpi/.... */

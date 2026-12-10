@@ -77,7 +77,7 @@ function PannelloControlloPage() {
     loadData()
   }, [loadData])
 
-  // Card degli indicatori direzionali, allineate ai codici reali restituiti da BID.
+  // Card degli indicatori direzionali, allineate ai codici KPI del contratto API.
   const cards = [
     { title: 'Visitatori venduti', observation: kpi?.visitatoriVenduti ?? null, icon: <FaUsers />, color: 'lime' as const },
     { title: 'Ingressi effettivi', observation: kpi?.ingressiEffettivi ?? null, icon: <FaTicket />, color: 'teal' as const },
@@ -234,7 +234,7 @@ function PannelloControlloPage() {
   )
 }
 
-/** Etichette leggibili per i codici KPI reali restituiti da BID. */
+/** Etichette leggibili per i codici KPI del contratto API. */
 const etichetteKpi: Record<string, string> = {
   ingressi_effettivi: 'Visitatori (ingressi)',
   ingressi_totale: 'Visitatori (ingressi)',
@@ -316,10 +316,9 @@ function ConfrontoEdizioni({ edizioni, edizioneCorrente }: { edizioni: number[];
     <section className="panel">
       <div className="panel-heading">
         <div><p className="eyebrow">CONFRONTO TRA EDIZIONI</p><h3>Stesso indicatore, edizioni a fianco</h3></div>
-        <span className="powered-by">Dati BID · calcolo BAD</span>
       </div>
       {codes.length === 0
-        ? <p className="quiet-state">Nessun lotto KPI disponibile: il confronto appare quando BAD pubblica gli indicatori.</p>
+        ? <p className="quiet-state">Nessun lotto di indicatori disponibile per il confronto tra edizioni.</p>
         : (
           <div className="table-wrap">
             <table>
