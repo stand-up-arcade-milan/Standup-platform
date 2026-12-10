@@ -114,6 +114,37 @@ function HomePage() {
 
       {errore && <p className="alert alert--error" role="alert">{errore}</p>}
 
+      <section className="home-section home-manifesto">
+        <p className="eyebrow">TRE IDENTITÀ</p>
+        <h3>Convention, cultura, fiera</h3>
+        <p className="intro">
+          ARCADE Milano sta in piedi su tre colonne portanti: chi il gioco lo fa vivere,
+          chi lo pubblica e chi lo gioca.
+        </p>
+
+        <div className="colonnato">
+          {[
+            { nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
+            { nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
+            { nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
+          ].map((colonna) => (
+            <figure className="colonna" key={colonna.nome}>
+              <span className="colonna__capitello" aria-hidden="true" />
+              <span className="colonna__fusto" aria-hidden="true">
+                <span /><span /><span /><span /><span />
+              </span>
+              <span className="colonna__base" aria-hidden="true" />
+              <figcaption>
+                <strong>{colonna.nome}</strong>
+                <span>{colonna.testo}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <p className="manifesto-claim"><span>Entra</span><span>Scegli</span><span>Gioca</span></p>
+      </section>
+
       <section className="home-section">
         <p className="eyebrow">PERCHÉ VISITARE</p>
         <h3>Perché venire ad ARCADE</h3>
@@ -166,50 +197,6 @@ function HomePage() {
       </section>
 
       <section className="home-section">
-        <p className="eyebrow">FAQ</p>
-        <h3>Domande frequenti</h3>
-        <div className="faq-list">
-          {faq.map((item) => (
-            <details key={item.domanda}>
-              <summary>{item.domanda}</summary>
-              <p>{item.risposta}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className="home-section home-manifesto">
-        <p className="eyebrow">TRE IDENTITÀ</p>
-        <h3>Convention, cultura, fiera</h3>
-        <p className="intro">
-          ARCADE Milano sta in piedi su tre colonne portanti: chi il gioco lo fa vivere,
-          chi lo pubblica e chi lo gioca.
-        </p>
-
-        <div className="colonnato">
-          {[
-            { nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
-            { nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
-            { nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
-          ].map((colonna) => (
-            <figure className="colonna" key={colonna.nome}>
-              <span className="colonna__capitello" aria-hidden="true" />
-              <span className="colonna__fusto" aria-hidden="true">
-                <span /><span /><span /><span /><span />
-              </span>
-              <span className="colonna__base" aria-hidden="true" />
-              <figcaption>
-                <strong>{colonna.nome}</strong>
-                <span>{colonna.testo}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-
-        <p className="manifesto-claim"><span>Entra</span><span>Scegli</span><span>Gioca</span></p>
-      </section>
-
-      <section className="home-section">
         <p className="eyebrow">AVVISI PUBBLICI</p>
         <h3>Comunicazioni per i visitatori <span className="count-pill">{avvisi.length}</span></h3>
         {avvisi.length === 0
@@ -226,7 +213,6 @@ function HomePage() {
             </div>
           )}
       </section>
-
 
       <section className="home-section">
         <p className="eyebrow">CONTATTI</p>
@@ -251,6 +237,19 @@ function HomePage() {
           </article>
         </div>
         <p className="form-note">Gli indirizzi sono segnaposto di prova, da sostituire con quelli dell’organizzazione.</p>
+      </section>
+
+      <section className="home-section">
+        <p className="eyebrow">FAQ</p>
+        <h3>Domande frequenti</h3>
+        <div className="faq-list">
+          {faq.map((item) => (
+            <details key={item.domanda}>
+              <summary>{item.domanda}</summary>
+              <p>{item.risposta}</p>
+            </details>
+          ))}
+        </div>
       </section>
     </section>
   )
