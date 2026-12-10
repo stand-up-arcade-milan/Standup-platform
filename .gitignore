@@ -51,3 +51,6 @@ dati-storici/
 __pycache__/
 *.py[cod]
 venv/
+
+# Password degli account di prova, condivise fuori da Git
+scripts/presentazione/password.env
