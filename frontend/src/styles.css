@@ -366,11 +366,6 @@ td small { display: block; margin-top: .23rem; color: #938a99; font-size: .68rem
 .home-page .cta-row .button--dark { opacity: .75; }
 .home-section { margin-top: 2.4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .home-section h3 { margin: 0 0 1rem; font-size: 1.45rem; letter-spacing: -.03em; }
-.why-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .85rem; }
-.why-card { padding: 1.1rem; border: 1px solid var(--line); border-radius: .85rem; background: linear-gradient(150deg,#241e27,#1c171f); }
-.why-card strong { display: block; margin-bottom: .45rem; font-size: .95rem; }
-.why-card p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
-.why-card em { color: var(--lime); font-style: normal; font-weight: 700; }
 .home-brief { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
 .brief-item { display: grid; gap: .3rem; align-content: start; padding: 1.1rem; border: 1px solid #476d60; border-radius: .85rem; background: linear-gradient(150deg,#254d41,#1d312e 70%,#211b24); }
 .brief-item > span { color: #b4f1d9; font-size: .62rem; font-weight: 800; letter-spacing: .14em; }
@@ -387,7 +382,7 @@ td small { display: block; margin-top: .23rem; color: #938a99; font-size: .68rem
 .faq-list details p a { color: var(--lime); text-decoration: underline; text-underline-offset: .2rem; }
 .faq-list details p strong { color: var(--paper); }
 @media (max-width: 820px) {
-  .why-grid, .home-brief { grid-template-columns: 1fr; }
+  .home-brief { grid-template-columns: 1fr; }
 }
 
 .brief-item__icona { width: 2.4rem; height: 2.4rem; color: #8fe3b8; margin-bottom: .15rem; }

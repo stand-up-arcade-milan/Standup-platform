@@ -18,21 +18,6 @@ type KpiPubblico = { edizione: number; ingressi: number; espositori?: number | n
 
 const formatNumero = new Intl.NumberFormat('it-IT')
 
-const PERCHE: { titolo: string; testo: ReactNode }[] = [
-  {
-    titolo: 'Un festival, un solo portale',
-    testo: <>ARCADE riunisce gaming e cultura pop a Milano. Questo portale è il punto d'ingresso unico: <em>visitatori, espositori e staff</em> accedono tutti con email e password e vedono solo la propria area.</>,
-  },
-  {
-    titolo: 'Informazioni ufficiali',
-    testo: <>Date, sede e <em>avvisi pubblici</em> dell'organizzazione arrivano direttamente da qui: niente canali paralleli, le comunicazioni per i visitatori sono pubblicate in questa pagina.</>,
-  },
-  {
-    titolo: 'Un evento che si misura',
-    testo: <>Dietro le quinte, varchi, affluenza e turni del personale sono monitorati in tempo reale dall'organizzazione: <em>un evento più sicuro e più fluido</em> per chi visita.</>,
-  },
-]
-
 function HomePage() {
   const [edizioni, setEdizioni] = useState<Edizione[]>([])
   const [avvisi, setAvvisi] = useState<Avviso[]>([])
@@ -143,19 +128,6 @@ function HomePage() {
         </div>
 
         <p className="manifesto-claim"><span>Entra</span><span>Scegli</span><span>Gioca</span></p>
-      </section>
-
-      <section className="home-section">
-        <p className="eyebrow">PERCHÉ VISITARE</p>
-        <h3>Perché venire ad ARCADE</h3>
-        <div className="why-grid">
-          {PERCHE.map((item) => (
-            <article className="why-card" key={item.titolo}>
-              <strong>{item.titolo}</strong>
-              <p>{item.testo}</p>
-            </article>
-          ))}
-        </div>
       </section>
 
       <section className="home-section">
