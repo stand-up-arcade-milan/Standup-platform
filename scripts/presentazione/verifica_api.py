@@ -55,7 +55,11 @@ def token(segreto, ruolo):
         return base64.urlsafe_b64encode(json.dumps(valore, separators=(",", ":")).encode()).decode().rstrip("=")
     adesso = int(time.time())
     testa = pezzo({"alg": "HS256", "typ": "JWT"})
-    corpo = pezzo({"sub": f"verifica-{ruolo}", "role": ruolo, "iat": adesso, "exp": adesso + 600})
+    dati = {"sub": f"verifica-{ruolo}", "role": ruolo, "iat": adesso, "exp": adesso + 600}
+    # un token espositore senza identificativo viene rifiutato, ed e giusto cosi
+    if ruolo == "ESPOSITORE":
+        dati["idEspositore"] = os.environ.get("ARCADE_ID_ESPOSITORE", "EXP-VERIFICA")
+    corpo = pezzo(dati)
     firma = hmac.new(segreto.encode(), f"{testa}.{corpo}".encode(), hashlib.sha256).digest()
     return f"{testa}.{corpo}.{base64.urlsafe_b64encode(firma).decode().rstrip('=')}"
 

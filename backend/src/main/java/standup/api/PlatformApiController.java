@@ -290,11 +290,12 @@ public class PlatformApiController {
 
     private Object stand(HttpServletRequest r) {
         int year = edition(r);
+        // Il token serve solo a capire se filtrare sugli stand dell'espositore. Chi puo
+        // chiamare /stand lo decide authorize(); qui un token di altro tipo non va
+        // rifiutato, perche questo metodo serve anche la mappa, che e pubblica.
         String ownExhibitor=null;
-        if(r.getHeader("Authorization")!=null) {
-            Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","STAFF","DIREZIONE","AMMINISTRATORE","ESPOSITORE");
-            if("ESPOSITORE".equals(claims.get("role"))) ownExhibitor=String.valueOf(claims.get("idEspositore"));
-        }
+        Map<String,Object> claims=actorClaims(r);
+        if("ESPOSITORE".equals(claims.get("role"))) ownExhibitor=String.valueOf(claims.get("idEspositore"));
         return items(db.queryForList("""
                 SELECT s.codice, COALESCE(ps.padiglione,s.padiglione) AS padiglione,
                        COALESCE(ps.superficie_mq,s.superficie_mq) AS superficie_mq,
