@@ -24,12 +24,21 @@ import time
 import urllib.error
 import urllib.request
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, time as orario, timedelta, timezone
 
 import psycopg
 
 FORMULA = "1.0"
-FONTE_INTERNA = ["BID"]
+ROMA = timezone(timedelta(hours=1))
+
+# La fonte dice da quali dati nasce il numero, non chi lo ha calcolato: il report
+# permette di filtrare gli indicatori proprio su questo campo.
+TORNELLI = ["TORNELLI"]
+BIGLIETTERIA = ["BIGLIETTERIA"]
+CONTRATTI = ["CONTRATTI"]
+SCANSIONI = ["SCANSIONI_STAND"]
+CONTATTI = ["SCANSIONI_STAND", "CONTATTI_STAND"]
+LEAD = ["LEAD_MAGNET"]
 
 
 def token_bad(segreto):
@@ -49,19 +58,29 @@ def numero(valore):
     return None if valore is None else float(valore)
 
 
-def osservazione(codice, valore, unita, dimensioni=None, nota=None, qualita="OK"):
+def osservazione(codice, valore, unita, fonte, dimensioni=None, nota=None, qualita="OK"):
     return {
         "codice": codice,
         "valore": round(float(valore), 4),
         "unita": unita,
         "dimensioni": dimensioni or {},
-        "fonte": FONTE_INTERNA,
+        "fonte": fonte,
         "qualita": qualita,
         "flagQualita": [],
         "stimato": False,
         "simulato": False,
         "nota": nota,
     }
+
+
+def periodo(db, anno):
+    """Inizio e fine della fiera, da allegare a ogni osservazione dell'edizione."""
+    riga = db.execute("SELECT inizio_fiera, fine_fiera FROM arcade.edizione WHERE anno=%s", (anno,)).fetchone()
+    if not riga or not riga[0] or not riga[1]:
+        return None, None
+    dal = datetime.combine(riga[0], orario(0, 0), ROMA)
+    al = datetime.combine(riga[1], orario(23, 59, 59), ROMA)
+    return dal.isoformat(), al.isoformat()
 
 
 def indicatori(db, anno):
@@ -73,8 +92,8 @@ def indicatori(db, anno):
         (anno,)).fetchone()
     ingressi = numero(riepilogo[0]) if riepilogo else None
     if riepilogo:
-        voci.append(osservazione("visitatori_venduti", riepilogo[1], "persone"))
-        voci.append(osservazione("ingressi_effettivi", riepilogo[0], "persone"))
+        voci.append(osservazione("visitatori_venduti", riepilogo[1], "persone", BIGLIETTERIA))
+        voci.append(osservazione("ingressi_effettivi", riepilogo[0], "persone", TORNELLI))
 
     capienza = numero(db.execute("SELECT sum(capienza) FROM arcade.padiglione").fetchone()[0]) or 0
     picchi = db.execute(
@@ -82,14 +101,17 @@ def indicatori(db, anno):
         (anno,)).fetchall()
     if picchi:
         massimo = max(riga[2] for riga in picchi)
-        voci.append(osservazione("picco_presenza", massimo, "persone",
+        voci.append(osservazione("picco_presenza", massimo, "persone", TORNELLI,
                                  nota="Massimo tra le giornate dell'edizione"))
         if capienza:
-            voci.append(osservazione("saturazione_pct", 100 * float(massimo) / capienza, "percentuale",
+            voci.append(osservazione("saturazione_pct", 100 * float(massimo) / capienza, "percentuale", TORNELLI,
                                      nota=f"Su una capienza complessiva di {int(capienza)} persone"))
         for giorno, ora, picco in picchi:
-            voci.append(osservazione("picco_presenza", picco, "persone",
-                                     {"giornata": str(giorno), "ora": str(ora)}))
+            del ora
+            giornata = osservazione("picco_presenza", picco, "persone", TORNELLI, {"giornata": str(giorno)})
+            giornata["periodoDal"] = datetime.combine(giorno, orario(0, 0), ROMA).isoformat()
+            giornata["periodoAl"] = datetime.combine(giorno, orario(23, 59, 59), ROMA).isoformat()
+            voci.append(giornata)
 
     mq_totali = 0.0
     for padiglione, ricavo, mq, ricavo_mq in db.execute(
@@ -97,57 +119,57 @@ def indicatori(db, anno):
             "WHERE anno=%s ORDER BY padiglione", (anno,)).fetchall():
         mq_totali += numero(mq) or 0
         if ricavo_mq is not None:
-            voci.append(osservazione("ricavo_per_mq", ricavo_mq, "euro_per_mq", {"padiglione": padiglione}))
+            voci.append(osservazione("ricavo_per_mq", ricavo_mq, "euro_per_mq", CONTRATTI, {"padiglione": padiglione}))
     totale_ricavo = db.execute(
         "SELECT sum(ricavo_eur), sum(mq_venduti) FROM arcade.v_ricavo_per_mq WHERE anno=%s", (anno,)).fetchone()
     if totale_ricavo and totale_ricavo[1]:
         voci.append(osservazione("ricavo_per_mq", float(totale_ricavo[0]) / float(totale_ricavo[1]),
-                                 "euro_per_mq", nota="Tutti i padiglioni"))
+                                 "euro_per_mq", CONTRATTI, nota="Tutti i padiglioni"))
         if ingressi:
             voci.append(osservazione("visitatori_per_mq", ingressi / float(totale_ricavo[1]),
-                                     "persone_per_mq"))
+                                     "persone_per_mq", TORNELLI + CONTRATTI))
 
     stand = db.execute(
         "SELECT codice_stand, scansioni, contatti FROM arcade.v_stand_riepilogo WHERE anno=%s "
         "ORDER BY codice_stand", (anno,)).fetchall()
     if stand:
-        voci.append(osservazione("visite_stand", sum(r[1] or 0 for r in stand), "scansioni",
+        voci.append(osservazione("visite_stand", sum(r[1] or 0 for r in stand), "scansioni", SCANSIONI,
                                  nota="Somma di tutti gli stand"))
-        voci.append(osservazione("contatti_stand", sum(r[2] or 0 for r in stand), "contatti",
+        voci.append(osservazione("contatti_stand", sum(r[2] or 0 for r in stand), "contatti", CONTATTI,
                                  nota="Somma di tutti gli stand"))
         for codice, scansioni, contatti in stand:
-            voci.append(osservazione("visite_stand", scansioni or 0, "scansioni", {"codiceStand": codice}))
-            voci.append(osservazione("contatti_stand", contatti or 0, "contatti", {"codiceStand": codice}))
+            voci.append(osservazione("visite_stand", scansioni or 0, "scansioni", SCANSIONI, {"codiceStand": codice}))
+            voci.append(osservazione("contatti_stand", contatti or 0, "contatti", CONTATTI, {"codiceStand": codice}))
 
     for codice, cento, ferme in db.execute(
             "SELECT codice_stand, contatti_ogni_100_visite, contatti_su_persone_ferme_pct "
             "FROM arcade.v_stand_conversione WHERE anno=%s ORDER BY codice_stand", (anno,)).fetchall():
         if cento is not None:
-            voci.append(osservazione("contatti_per_100_visite", cento, "contatti", {"codiceStand": codice}))
+            voci.append(osservazione("contatti_per_100_visite", cento, "contatti", CONTATTI, {"codiceStand": codice}))
         if ferme is not None:
-            voci.append(osservazione("contatti_su_persone_ferme_pct", ferme, "percentuale",
+            voci.append(osservazione("contatti_su_persone_ferme_pct", ferme, "percentuale", CONTATTI,
                                      {"codiceStand": codice}))
 
     mql = db.execute("SELECT codice_stand, id_espositore, mql FROM arcade.v_mql_stand WHERE anno=%s "
                      "ORDER BY codice_stand", (anno,)).fetchall()
     if mql:
-        voci.append(osservazione("mql", sum(r[2] or 0 for r in mql), "contatti",
+        voci.append(osservazione("mql", sum(r[2] or 0 for r in mql), "contatti", CONTATTI,
                                  nota="Contatti qualificati di tutta l'edizione"))
         for codice, espositore, valore in mql:
             dimensioni = {"codiceStand": codice}
             if espositore:
                 dimensioni["idEspositore"] = espositore
-            voci.append(osservazione("mql", valore or 0, "contatti", dimensioni))
+            voci.append(osservazione("mql", valore or 0, "contatti", CONTATTI, dimensioni))
 
     costo = db.execute("SELECT costo_per_mql FROM arcade.v_costo_per_mql WHERE anno=%s", (anno,)).fetchone()
     if costo and costo[0] is not None:
-        voci.append(osservazione("costo_per_contatto", costo[0], "euro",
+        voci.append(osservazione("costo_per_contatto", costo[0], "euro", CONTATTI,
                                  nota="Costi dell'edizione divisi per i contatti qualificati"))
 
     for interesse, persone in db.execute(
             "SELECT interesse, persone FROM arcade.v_interessi_pubblico WHERE anno=%s ORDER BY interesse",
             (anno,)).fetchall():
-        voci.append(osservazione("interesse_pubblico", persone or 0, "persone", {"interesse": interesse}))
+        voci.append(osservazione("interesse_pubblico", persone or 0, "persone", CONTATTI, {"interesse": interesse}))
 
     for id_lead, espositore, tipo, titolo, resa in db.execute(
             "SELECT id_lead_magnet, id_espositore, tipo, titolo, mql FROM arcade.v_lead_magnet_resa "
@@ -155,8 +177,13 @@ def indicatori(db, anno):
         dimensioni = {"idLeadMagnet": str(id_lead), "tipo": tipo, "titolo": titolo}
         if espositore:
             dimensioni["idEspositore"] = espositore
-        voci.append(osservazione("resa_lead_magnet", resa or 0, "contatti", dimensioni))
+        voci.append(osservazione("resa_lead_magnet", resa or 0, "contatti", LEAD, dimensioni))
 
+    dal, al = periodo(db, anno)
+    if dal:
+        for voce in voci:
+            voce.setdefault("periodoDal", dal)
+            voce.setdefault("periodoAl", al)
     return voci
 
 
