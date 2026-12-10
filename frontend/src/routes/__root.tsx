@@ -107,11 +107,8 @@ function Shell() {
     <div className="shell">
       <a className="skip-link" href="#main-content">Vai al contenuto</a>
       <header className="topbar">
-        <div>
-          <p className="eyebrow">PIATTAFORMA DELLA FIERA</p>
-          {/* Il titolo riporta alla home senza ricaricare la pagina, quindi la sessione resta aperta. */}
-          <h1><Link to="/" className="brand-link">ARCADE MILANO</Link></h1>
-        </div>
+        {/* Il titolo riporta alla home senza ricaricare la pagina, quindi la sessione resta aperta. */}
+        <h1><Link to="/" className="brand-link">ARCADE MILANO</Link></h1>
         <nav aria-label="Navigazione principale">
           {MENU_PUBBLICO.map((gruppo) => (
             <Tendina key={gruppo.etichetta} etichetta={gruppo.etichetta} voci={gruppo.voci} />
