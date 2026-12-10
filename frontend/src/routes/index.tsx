@@ -14,7 +14,7 @@ type Edizione = {
 }
 
 type Avviso = { id: string; titolo: string; testo: string; pubblicatoIl: string; attivo: boolean }
-type KpiPubblico = { edizione: number; ingressi: number | null }
+type KpiPubblico = { edizione: number; ingressi: number }
 type NumeriEdizione = { espositori: number | null; stand: number | null }
 
 const formatNumero = new Intl.NumberFormat('it-IT')
@@ -55,8 +55,8 @@ function HomePage() {
   useEffect(() => {
     if (!attiva?.anno) return
     const edizionePrecedente = attiva.anno - 1
-    api<KpiPubblico>(`/kpi/pubblico?edizione=${edizionePrecedente}`)
-      .then((data) => setIngressi(data.ingressi == null ? null : data))
+    api<{ edizione: number; ingressi: number | null }>(`/kpi/pubblico?edizione=${edizionePrecedente}`)
+      .then((data) => setIngressi(data.ingressi == null ? null : { edizione: data.edizione, ingressi: data.ingressi }))
       .catch(() => setIngressi(null))
     api<{ padiglioni?: { stands?: { stato?: string }[] }[] }>(`/mappa?edizione=${edizionePrecedente}`)
       .then((data) => {
