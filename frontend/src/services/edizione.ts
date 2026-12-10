@@ -24,11 +24,16 @@ export function useEdizionePubblica() {
   return { edizione, errore }
 }
 
+/** L'API può restituire sia una data sia un istante completo: qui conta solo il giorno. */
+function soloGiorno(valore: string) {
+  return new Date(`${valore.slice(0, 10)}T12:00:00`)
+}
+
 export function giorniFiera(edizione: Edizione | null) {
   if (!edizione?.inizioFiera || !edizione.fineFiera) return []
   const giorni: Date[] = []
-  const fine = new Date(`${edizione.fineFiera}T12:00:00`)
-  for (let giorno = new Date(`${edizione.inizioFiera}T12:00:00`); giorno <= fine; giorno.setDate(giorno.getDate() + 1)) {
+  const fine = soloGiorno(edizione.fineFiera)
+  for (let giorno = soloGiorno(edizione.inizioFiera); giorno <= fine; giorno.setDate(giorno.getDate() + 1)) {
     giorni.push(new Date(giorno))
   }
   return giorni
