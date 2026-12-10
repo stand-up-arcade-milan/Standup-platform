@@ -179,6 +179,27 @@ function HomePage() {
       </section>
 
       <section className="home-section">
+        <p className="eyebrow">INFORMAZIONI PRATICHE</p>
+        <h3>Tutto quello che serve prima di venire</h3>
+        <div className="info-grid">
+          {[
+            { to: '/biglietteria', titolo: 'Biglietti', testo: 'Tariffe e acquisto online' },
+            { to: '/calendario', titolo: 'Giornate e orari', testo: 'I tre giorni dell’edizione' },
+            { to: '/sede', titolo: 'Come arrivare', testo: 'Sede, padiglioni e accessi' },
+            { to: '/mappa', titolo: 'Mappa della fiera', testo: 'Trova stand ed espositori' },
+            { to: '/espositori', titolo: 'Espositori', testo: 'Chi trovi in fiera' },
+            { to: '/registrazione', titolo: 'Registrati', testo: 'Scegli cosa ti interessa' },
+          ].map((voce) => (
+            <Link key={voce.to} to={voce.to} className="info-card">
+              <strong>{voce.titolo}</strong>
+              <p>{voce.testo}</p>
+              <span className="info-card__azione">Scopri</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-section">
         <p className="eyebrow">AVVISI PUBBLICI</p>
         <h3>Comunicazioni per i visitatori <span className="count-pill">{avvisi.length}</span></h3>
         {avvisi.length === 0
@@ -196,6 +217,31 @@ function HomePage() {
           )}
       </section>
 
+
+      <section className="home-section">
+        <p className="eyebrow">CONTATTI</p>
+        <h3>Scrivici</h3>
+        <div className="contatti-grid">
+          <article>
+            <strong>Diventa espositore</strong>
+            <p>Porta la tua azienda ad ARCADE Milano: raccontaci cosa presenti e di quanto spazio hai bisogno.</p>
+            <Link to="/richiesta-stand">Richiedi uno stand</Link>
+            <a href="mailto:espositori@arcademilano.invalid">espositori@arcademilano.invalid</a>
+          </article>
+          <article>
+            <strong>Visitatori</strong>
+            <p>Registrati per ricevere il programma e segnalare gli argomenti che ti interessano.</p>
+            <Link to="/registrazione">Registrati</Link>
+            <a href="mailto:info@arcademilano.invalid">info@arcademilano.invalid</a>
+          </article>
+          <article>
+            <strong>Stampa e partner</strong>
+            <p>Accrediti stampa, collaborazioni e proposte di sponsorizzazione per l’edizione in preparazione.</p>
+            <a href="mailto:stampa@arcademilano.invalid">stampa@arcademilano.invalid</a>
+          </article>
+        </div>
+        <p className="form-note">Gli indirizzi sono segnaposto di prova, da sostituire con quelli dell’organizzazione.</p>
+      </section>
     </section>
   )
 }

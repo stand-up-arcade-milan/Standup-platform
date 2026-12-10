@@ -1,4 +1,5 @@
 import { createRootRoute, Link, Outlet, useNavigate } from '@tanstack/react-router'
+import { useEffect, useRef, useState } from 'react'
 import { AuthProvider, useAuth } from '../components/AuthProvider'
 
 /** Shared page frame; future screens can be nested under this layout. */
@@ -35,6 +36,67 @@ function RootLayout() {
   )
 }
 
+/** Voci pubbliche raccolte in due tendine, come nei siti dei festival. */
+const MENU_PUBBLICO = [
+  {
+    etichetta: 'Il festival',
+    voci: [
+      { to: '/calendario', label: 'Calendario', nota: 'Le giornate dell’edizione' },
+      { to: '/sede', label: 'Sede', nota: 'Dove si tiene e come arrivare' },
+      { to: '/espositori', label: 'Espositori', nota: 'Chi trovi in fiera' },
+      { to: '/mappa', label: 'Mappa', nota: 'Padiglioni e stand' },
+    ],
+  },
+  {
+    etichetta: 'Partecipa',
+    voci: [
+      { to: '/biglietteria', label: 'Biglietteria', nota: 'Acquista il biglietto' },
+      { to: '/registrazione', label: 'Registrati', nota: 'Per i visitatori' },
+      { to: '/richiesta-stand', label: 'Richiedi uno stand', nota: 'Per gli espositori' },
+    ],
+  },
+] as const
+
+/** Tendina del menu: si apre al clic, si chiude con Esc o cliccando fuori. */
+function Tendina({ etichetta, voci }: { etichetta: string; voci: readonly { to: string; label: string; nota: string }[] }) {
+  const [aperta, setAperta] = useState(false)
+  const contenitore = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!aperta) return
+    function fuori(evento: MouseEvent) {
+      if (!contenitore.current?.contains(evento.target as Node)) setAperta(false)
+    }
+    function esc(evento: KeyboardEvent) {
+      if (evento.key === 'Escape') setAperta(false)
+    }
+    document.addEventListener('mousedown', fuori)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', fuori)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [aperta])
+
+  return (
+    <div className="tendina" ref={contenitore}>
+      <button type="button" className="tendina__bottone" aria-expanded={aperta} onClick={() => setAperta((stato) => !stato)}>
+        {etichetta}<span aria-hidden="true" className="tendina__freccia">▾</span>
+      </button>
+      {aperta && (
+        <div className="tendina__pannello">
+          {voci.map((voce) => (
+            <Link key={voce.to} to={voce.to} onClick={() => setAperta(false)}>
+              <strong>{voce.label}</strong>
+              <small>{voce.nota}</small>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Shell() {
   const { session, logout, successMessage } = useAuth()
   const navigate = useNavigate()
@@ -51,7 +113,9 @@ function Shell() {
           <h1><Link to="/" className="brand-link">ARCADE MILANO</Link></h1>
         </div>
         <nav aria-label="Navigazione principale">
-          <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>
+          {MENU_PUBBLICO.map((gruppo) => (
+            <Tendina key={gruppo.etichetta} etichetta={gruppo.etichetta} voci={gruppo.voci} />
+          ))}
           {visible.map((item) => (
             <Link key={item.to} to={item.to} activeProps={{ className: 'active' }}>
               {item.label}
