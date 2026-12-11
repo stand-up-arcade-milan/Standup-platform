@@ -131,7 +131,7 @@ function HomePage() {
         </div>
         <aside id="omaggio-frank-miller" className="home-omaggio" aria-labelledby="titolo-frank-miller">
           <h3 id="titolo-frank-miller">Omaggio a Frank Miller</h3>
-          <p>Stand proposto tra <em>Sin City</em> e il videogioco <em>300: March to Glory</em>. Premio eSport da confermare: <em>A Dame to Kill For</em> n. 1, albo originale Dark Horse del 1993.</p>
+          <p>Stand tra <em>Sin City</em> e il videogioco <em>300: March to Glory</em>. Premio eSport: <em>A Dame to Kill For</em> n. 1, albo originale Dark Horse del 1993.</p>
         </aside>
       </section>
 
