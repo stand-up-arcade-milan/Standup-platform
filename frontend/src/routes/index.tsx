@@ -118,7 +118,7 @@ function HomePage() {
                     ? <><img src="/convention-esport.jpg" alt="" width="480" height="720" loading="lazy" /><b>Tornei eSport</b></>
                     : colonna.identita === 'Cultura'
                       ? <><img src="/frank-miller-affiche.jpg" alt="" width="384" height="576" loading="lazy" /><b>Frank Miller</b></>
-                      : <><img src="/fiera-arcade.jpg" alt="" width="480" height="720" loading="lazy" /><b className="colonna__affiche-retro">Sala giochi</b></>}
+                      : <><img src="/fiera-arcade.jpg" alt="" width="480" height="720" loading="lazy" /><b>Sala<br />giochi</b></>}
                 </div>
               </div>
               <span className="colonna__base" aria-hidden="true" />
