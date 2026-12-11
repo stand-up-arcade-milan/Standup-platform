@@ -525,6 +525,26 @@ textarea:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px
 
 /* Le tre colonne portanti: capitello, fusto scanalato e base, in rilievo */
 .home-manifesto { padding-bottom: .5rem; }
+
+.miller-tribute {
+  color: #f5f2ee;
+  background: #171619;
+  border-top: 4px solid #d55959;
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+}
+.miller-tribute__header { max-width: 62ch; }
+.miller-tribute__header > p:first-child { color: #ffaaaa; font-weight: 700; }
+.miller-tribute__header h3 { font-size: clamp(1.9rem, 5vw, 3.25rem); line-height: 1.08; }
+.miller-tribute__program {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: 1.5rem;
+}
+.miller-tribute__program h4 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.miller-tribute__program li + li { margin-top: .5rem; }
+.miller-tribute__prize { padding: 1.15rem; border: 1px solid #815656; }
+.miller-tribute a { color: #ffaaaa; }
 .colonnato { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem, 4vw, 3rem); margin: 2.6rem 0 1.4rem; perspective: 900px; }
 .colonna { display: grid; justify-items: center; margin: 0; transition: transform .25s ease; }
 .colonna:hover { transform: translateY(-6px); }

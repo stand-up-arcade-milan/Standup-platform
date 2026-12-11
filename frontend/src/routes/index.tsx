@@ -99,6 +99,31 @@ function HomePage() {
 
       {errore && <p className="alert alert--error" role="alert">{errore}</p>}
 
+      <section className="home-section miller-tribute" aria-labelledby="frank-miller-title">
+        <header className="miller-tribute__header">
+          <p>Tributo a Frank Miller</p>
+          <h3 id="frank-miller-title">Dal nero di <em>Sin City</em> allo schermo</h3>
+          <p>Il noir di <em>Sin City</em>, la Sparta di <em>300</em> e il Batman di <em>Il ritorno del Cavaliere Oscuro</em>. ARCADE Milano 2026 propone uno stand dedicato a Frank Miller, tra fumetti, cinema e videogiochi.</p>
+        </header>
+        <div className="miller-tribute__program">
+          <article>
+            <h4>Tra fumetti e videogiochi</h4>
+            <ul>
+              <li><em>300: March to Glory</em> (PSP, 2007), il gioco del film tratto dal fumetto <em>300</em>.</li>
+              <li><em>Batman: Arkham City</em> (2011), con un costume ispirato a <em>Il ritorno del Cavaliere Oscuro</em>.</li>
+              <li><em>Sin City</em>, <em>300</em> e <em>Il ritorno del Cavaliere Oscuro</em>, tre fumetti da sfogliare per ritrovare le origini di queste immagini.</li>
+            </ul>
+            <p>Per conoscere l’autore, <a href="https://www.simonandschuster.net/books/Push-the-Wall/Frank-Miller/9781668065297"><em>Push the Wall</em></a> è la sua autobiografia pubblicata nel 2026.</p>
+          </article>
+          <article className="miller-tribute__prize">
+            <h4>Premio eSport proposto</h4>
+            <p><strong><em>Sin City: A Dame to Kill For</em> n. 1</strong><br />Frank Miller · Dark Horse Comics · Novembre 1993</p>
+            <p>Un esemplare dell’albo originale proposto per chi vince il torneo. Torneo e disponibilità del premio da confermare.</p>
+            <a href="https://www.comics.org/series/4815/details/timeline/">Scheda della serie</a>
+          </article>
+        </div>
+      </section>
+
       <section className="home-section home-manifesto">
         {/* Sopra ogni colonna l'identita del festival, sotto chi la regge. */}
         <div className="colonnato">
