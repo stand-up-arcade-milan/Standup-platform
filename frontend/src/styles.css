@@ -578,7 +578,7 @@ textarea:focus { outline: none; border-color: var(--lime); box-shadow: 0 0 0 3px
   max-width: 62ch;
   margin: 1.5rem auto 0;
   padding: .65rem 1rem;
-  border-inline-start: 2px solid #b8a5ff;
+  border-inline-start: 2px solid var(--brick);
   scroll-margin-top: 5rem;
 }
 .home-omaggio h3 { margin: 0 0 .25rem; font-size: 1rem; }
