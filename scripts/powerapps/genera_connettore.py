@@ -80,7 +80,7 @@ def parametro_v2(documento, parametro):
             nuovo[campo] = schema[campo]
     nuovo.setdefault("type", "string")
     if nuovo["type"] == "array":
-        nuovo["collectionFormat"] = "multi"
+        nuovo["collectionFormat"] = "csv"
         nuovo["items"] = {k: v for k, v in nuovo.get("items", {"type": "string"}).items() if k in CAMPI_PARAMETRO}
     if nuovo["type"] == "object":
         nuovo["type"] = "string"

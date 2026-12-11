@@ -385,7 +385,7 @@
               "minLength": 1
             },
             "uniqueItems": true,
-            "collectionFormat": "multi"
+            "collectionFormat": "csv"
           },
           {
             "name": "edizione",

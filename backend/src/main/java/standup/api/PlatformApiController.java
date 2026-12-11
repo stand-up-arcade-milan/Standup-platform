@@ -334,6 +334,10 @@ public class PlatformApiController {
     private Object espositori(HttpServletRequest r) {
         int year = edition(r), limit = limit(r), offset = cursor(r);
         String q = r.getParameter("q");
+        String[] categoryValues = r.getParameterValues("categorie");
+        String[] categories = categoryValues == null ? new String[0] : java.util.Arrays.stream(categoryValues)
+                .flatMap(value -> java.util.Arrays.stream(value.split(",", -1)))
+                .toArray(String[]::new);
         List<Map<String, Object>> rows = db.queryForList("""
                 SELECT p.id_espositore AS id, p.nome_pubblico, p.descrizione, p.logo_url, p.sito_web, p.in_evidenza,
                        COALESCE(jsonb_agg(DISTINCT jsonb_build_object('codice',c.codice,'nome',c.nome)) FILTER (WHERE c.codice IS NOT NULL),'[]'::jsonb) AS categorie,
@@ -346,7 +350,7 @@ public class PlatformApiController {
                   AND (cardinality(?::text[]) = 0 OR EXISTS (SELECT 1 FROM arcade.espositore_categoria ecat WHERE ecat.id_espositore=p.id_espositore AND ecat.codice_categoria=ANY(?::text[])))
                 GROUP BY p.id_espositore,p.nome_pubblico,p.descrizione,p.logo_url,p.sito_web,p.in_evidenza,a.codice_stand,ps.codice_stand
                 ORDER BY p.nome_pubblico LIMIT ? OFFSET ?
-                """, year, year, q, q, r.getParameterValues("categorie")==null?new String[0]:r.getParameterValues("categorie"), r.getParameterValues("categorie")==null?new String[0]:r.getParameterValues("categorie"), limit + 1, offset);
+                """, year, year, q, q, categories, categories, limit + 1, offset);
         return page(rows, limit, offset);
     }
 
