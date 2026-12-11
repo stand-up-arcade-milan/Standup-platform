@@ -79,6 +79,11 @@ def parametro_v2(documento, parametro):
         if campo in schema:
             nuovo[campo] = schema[campo]
     nuovo.setdefault("type", "string")
+    if nuovo["in"] == "query" and nuovo["name"] == "categorie" and nuovo["type"] == "array":
+        for campo in ("items", "uniqueItems", "minItems", "maxItems"):
+            nuovo.pop(campo, None)
+        nuovo["type"] = "string"
+        nuovo["description"] = "Codici categoria separati da virgole."
     if nuovo["type"] == "array":
         nuovo["collectionFormat"] = "csv"
         nuovo["items"] = {k: v for k, v in nuovo.get("items", {"type": "string"}).items() if k in CAMPI_PARAMETRO}

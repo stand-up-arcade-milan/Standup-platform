@@ -378,14 +378,8 @@
             "name": "categorie",
             "in": "query",
             "required": false,
-            "description": "Una o più categorie; ripetere il parametro per applicare più filtri.",
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            },
-            "uniqueItems": true,
-            "collectionFormat": "csv"
+            "description": "Codici categoria separati da virgole.",
+            "type": "string"
           },
           {
             "name": "edizione",
