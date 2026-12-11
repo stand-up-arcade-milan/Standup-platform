@@ -76,16 +76,12 @@ function HomePage() {
     <section className="home-page">
       <TitoloStrati testo="ARCADE Milano" />
 
-      <div className="home-hero">
+      <div className="home-hero home-hero--arcade">
         <div className="home-hero__testo">
           <p className="home-hero__pill">Festival &middot; 3 giorni &middot; {attiva?.anno ?? 2026}</p>
-          <h2>Benvenuto al festival del gaming e della cultura pop</h2>
+          <h2>Gaming, fumetti e cultura pop</h2>
           <p className="home-hero__where">
             Milano{dateFiera ? `, ${dateFiera}` : ' \u00b7 date in definizione'}
-          </p>
-          <p className="home-hero__lead">
-            Tre giorni di fiera, community e gioco: un unico portale per visitatori, espositori e staff,
-            con le informazioni ufficiali dell'organizzazione sempre aggiornate.
           </p>
           {/* Le due azioni del pubblico. L'accesso al portale sta in alto a destra,
               dove si cerca, e qui non va ripetuto. */}
@@ -95,6 +91,11 @@ function HomePage() {
           </div>
           <p className="home-hero__nota">I biglietti si acquistano dalla <Link to="/biglietteria">pagina biglietteria</Link>.</p>
         </div>
+        <nav className="home-arcade-links" aria-label="Esplora il festival">
+          <Link to="/calendario">Programma <span aria-hidden="true">↗</span></Link>
+          <Link to="/mappa">Mappa dei padiglioni <span aria-hidden="true">↗</span></Link>
+          <a href="#omaggio-frank-miller">Omaggio a Frank Miller <span aria-hidden="true">↓</span></a>
+        </nav>
       </div>
 
       {errore && <p className="alert alert--error" role="alert">{errore}</p>}
@@ -110,9 +111,12 @@ function HomePage() {
             <figure className="colonna" key={colonna.nome}>
               <p className="colonna__identita">{colonna.identita}</p>
               <span className="colonna__capitello" aria-hidden="true" />
-              <span className="colonna__fusto" aria-hidden="true">
+              <div className="colonna__fusto" aria-hidden="true">
                 <span /><span /><span /><span /><span />
-              </span>
+                {colonna.identita === 'Cultura' && (
+                  <div className="colonna__affiche"><b>Frank<br />Miller</b></div>
+                )}
+              </div>
               <span className="colonna__base" aria-hidden="true" />
               <figcaption>
                 <strong>{colonna.nome}</strong>
@@ -121,6 +125,10 @@ function HomePage() {
             </figure>
           ))}
         </div>
+        <aside id="omaggio-frank-miller" className="home-omaggio" aria-labelledby="titolo-frank-miller">
+          <h3 id="titolo-frank-miller">Omaggio a Frank Miller</h3>
+          <p>Stand proposto tra <em>Sin City</em> e il videogioco <em>300: March to Glory</em>. Premio eSport da confermare: <em>A Dame to Kill For</em> n. 1, albo originale Dark Horse del 1993.</p>
+        </aside>
       </section>
 
       <section className="home-section">
