@@ -25,13 +25,25 @@ export async function fetchEdizioneIniziale(): Promise<number | null> {
 }
 
 /** Indicatori del cruscotto direzionale (GET /kpi/direzione). */
+export function totaliEdizione(items: KpiObservation[]): Map<string, KpiObservation> {
+  const totals = new Map<string, KpiObservation>()
+  for (const item of items) {
+    if (Object.keys(item.dimensioni ?? {}).length > 0) continue
+    const previous = totals.get(item.codice)
+    if (!previous || (item.periodoAl ?? item.periodoDal ?? '') >= (previous.periodoAl ?? previous.periodoDal ?? '')) {
+      totals.set(item.codice, item)
+    }
+  }
+  return totals
+}
+
 export async function fetchKpi(edizione: number, dal?: string, al?: string): Promise<KpiData> {
   const data = await api<KpiResponse>(
     `/kpi/direzione${query({ edizione, dal, al })}`,
     {},
     'exhibitor',
   )
-  const byCode = new Map((data.items ?? []).map((item) => [item.codice, item]))
+  const byCode = totaliEdizione(data.items ?? [])
   return {
     visitatoriVenduti: byCode.get('visitatori_venduti') ?? null,
     ingressiEffettivi: byCode.get('ingressi_effettivi') ?? null,

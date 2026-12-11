@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect, useCallback } from 'react'
 import { KpiCard, FilterBar, ChartContainer } from '../components'
 import { RequireRole } from '../components/RequireRole'
-import { fetchEdizioneIniziale, fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems } from '../services/dashboard'
+import { fetchEdizioneIniziale, fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems, totaliEdizione } from '../services/dashboard'
 import type { KpiData, KpiObservation, ChartData } from '../types/dashboard'
 import {
   FaUsers,
@@ -288,24 +288,11 @@ function formatValore(item: KpiObservation): string {
   return value
 }
 
-function qualityTag(item: KpiObservation): string {
+function qualityTag(item?: KpiObservation): string {
+  if (!item) return '-'
   if (item.simulato) return 'SIMULATO'
   if (item.stimato) return 'STIMATO'
   return item.qualita.replaceAll('_', ' ')
-}
-
-/** Un codice può avere più osservazioni (giornate/aree): vale l'ultima, contate le altre. */
-function latestByCode(items: KpiObservation[]): Map<string, KpiObservation[]> {
-  const grouped = new Map<string, KpiObservation[]>()
-  for (const item of items) {
-    const list = grouped.get(item.codice) ?? []
-    list.push(item)
-    grouped.set(item.codice, list)
-  }
-  for (const list of grouped.values()) {
-    list.sort((a, b) => String(a.periodoAl ?? a.periodoDal ?? '').localeCompare(String(b.periodoAl ?? b.periodoDal ?? '')))
-  }
-  return grouped
 }
 
 /** Stesso indicatore affiancato tra le edizioni: assenza = vuoto, mai zero. */
@@ -328,7 +315,8 @@ function ConfrontoEdizioni({ edizioni, edizioneCorrente }: { edizioni: number[];
     return () => { cancelled = true }
   }, [edizioni])
 
-  const codes = Array.from(new Set(Object.values(batches).flatMap((items) => items.map((item) => item.codice)))).sort()
+  const totalsByYear = new Map(edizioni.map((anno) => [anno, totaliEdizione(batches[anno] ?? [])]))
+  const codes = Array.from(new Set(Array.from(totalsByYear.values()).flatMap((totals) => Array.from(totals.keys())))).sort()
   return (
     <section className="panel">
       <div className="panel-heading">
@@ -351,12 +339,10 @@ function ConfrontoEdizioni({ edizioni, edizioneCorrente }: { edizioni: number[];
                   <tr key={code}>
                     <td>{etichettaKpi(code)}</td>
                     {edizioni.map((anno) => {
-                      const grouped = latestByCode(batches[anno] ?? [])
-                      const list = grouped.get(code)
-                      const item = list?.[list.length - 1]
+                      const item = totalsByYear.get(anno)?.get(code)
                       return <td key={anno}>{item ? formatValore(item) : <span className="muted">Non disponibile</span>}</td>
                     })}
-                    <td><span className="quality-tag">{(() => { const grouped = latestByCode(batches[edizioneCorrente] ?? []); const item = grouped.get(code)?.at(-1); return item ? qualityTag(item) : '—' })()}</span></td>
+                    <td><span className="quality-tag">{qualityTag(totalsByYear.get(edizioneCorrente)?.get(code))}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -399,7 +385,12 @@ function QualitaDati({ edizione }: { edizione: number }) {
               {segnalate.map((item, index) => (
                 <article className="kpi-row" key={`${item.codice}-${index}`}>
                   <div>
-                    <strong>{etichettaKpi(item.codice)}</strong>
+                    <strong>{etichettaKpi(item.codice)}{item.codice === 'saturazione_pct'
+                      ? ` · ${item.dimensioni?.padiglione ? `Padiglione ${item.dimensioni.padiglione}` : item.dimensioni?.area ?? 'Edizione'}`
+                      : ''}</strong>
+                    {item.codice === 'saturazione_pct' && item.valore > 100 && (
+                      <small>Stima oltre la capienza · verificare ingressi, uscite e capienza configurata</small>
+                    )}
                     <small>{item.nota ?? item.formulaVersione ?? item.qualita}{item.flagQualita?.length ? ` · ${item.flagQualita.join(', ')}` : ''}</small>
                   </div>
                   <span className="kpi-value">{formatValore(item)}</span>
