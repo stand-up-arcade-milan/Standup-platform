@@ -4,7 +4,7 @@ Power Apps importa solo OpenAPI 2.0 (Swagger): lo script converte il contratto 3
 in un file 2.0 da importare con "Nuovo connettore personalizzato > Importa un file OpenAPI".
 
 Il token non si configura nella connessione: le azioni protette hanno il parametro
-di intestazione Authorization, a cui l'app passa "Bearer " & token ottenuto da Login.
+di intestazione X-Arcade-Token, a cui l'app passa "Bearer " & token ottenuto da Login.
 Così il connettore funziona anche tramite gateway dati locale, che non supporta la
 chiave API.
 
@@ -147,7 +147,7 @@ def converti(host, scheme):
             facoltativa = bool(sicurezza) and {} in sicurezza
             if protetta or facoltativa:
                 parametri.insert(0, {
-                    "name": "Authorization",
+                    "name": "X-Arcade-Token",
                     "in": "header",
                     "required": protetta,
                     "type": "string",

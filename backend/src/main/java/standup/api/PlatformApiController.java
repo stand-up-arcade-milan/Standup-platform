@@ -135,7 +135,7 @@ public class PlatformApiController {
     }
 
     private Map<String, Object> actorClaims(HttpServletRequest request) {
-        String authorization = request.getHeader("Authorization");
+        String authorization = ApiTokens.authorizationHeader(request);
         if (authorization == null || authorization.isBlank()
                 || !authorization.toLowerCase(java.util.Locale.ROOT).startsWith("bearer ")) return Map.of();
         return tokens.authenticate(request, "ESPOSITORE", "COMMERCIALE", "STAFF", "AMMINISTRATORE", "DIREZIONE", "DEVICE", "BAD");
@@ -554,7 +554,7 @@ public class PlatformApiController {
     private Object pratiche(HttpServletRequest r) {
         int year=edition(r), limit=limit(r),offset=cursor(r);
         String exhibitor=null;
-        if(r.getHeader("Authorization")!=null) {
+        if(ApiTokens.authorizationHeader(r)!=null) {
             Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","AMMINISTRATORE","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))) exhibitor=String.valueOf(claims.get("idEspositore"));
         }
@@ -566,7 +566,7 @@ public class PlatformApiController {
         UUID id=UUID.randomUUID();
         int year=number(b,"edizione");
         String exhibitor=text(b,"idEspositore"), booth=text(b,"codiceStand");
-        if(r.getHeader("Authorization")!=null) {
+        if(ApiTokens.authorizationHeader(r)!=null) {
             Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","AMMINISTRATORE","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))&&!exhibitor.equals(claims.get("idEspositore"))) throw new ApiFailure(403,"ESPOSITORE_DIVERSO","Un espositore può aprire pratiche solo per la propria organizzazione.");
         }
@@ -853,7 +853,7 @@ public class PlatformApiController {
             boolean wasDuplicate=Boolean.TRUE.equals(prior.get("duplicata"));
             return ResponseEntity.ok(map("eventId",event,"accettata",!wasDuplicate,"duplicata",wasDuplicate,"conteggioStand",previousTotal,"leadAcquisito",prior.get("id_contatto")!=null,"messaggio","Scansione già registrata."));
         }
-        if(r.getHeader("Authorization")!=null) {
+        if(ApiTokens.authorizationHeader(r)!=null) {
             Map<String,Object> claims=tokens.authenticate(r,"DEVICE","STAFF","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))&&db.queryForObject("SELECT count(*) FROM arcade.assegnazione_stand WHERE anno=? AND codice_stand=? AND id_espositore=?",Integer.class,number(b,"edizione"),booth,claims.get("idEspositore"))==0) throw new ApiFailure(403,"STAND_NON_AUTORIZZATO","L'espositore non è autorizzato a scansionare questo stand.");
         }

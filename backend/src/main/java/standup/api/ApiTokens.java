@@ -61,8 +61,13 @@ public class ApiTokens {
         }
     }
 
-    public Map<String, Object> authenticate(HttpServletRequest request, String... allowedRoles) {
+    static String authorizationHeader(HttpServletRequest request) {
         String authorization = request.getHeader("Authorization");
+        return authorization != null ? authorization : request.getHeader("X-Arcade-Token");
+    }
+
+    public Map<String, Object> authenticate(HttpServletRequest request, String... allowedRoles) {
+        String authorization = authorizationHeader(request);
         if (authorization == null || !authorization.startsWith("Bearer ")) {
             throw new ApiFailure(401, "TOKEN_MANCANTE", "A bearer token is required.");
         }
