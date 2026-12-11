@@ -21,7 +21,7 @@ function BigliettiPage() {
           </a>
         ) : (
           <button type="button" className="button button--dark" disabled>
-            Vendita non ancora aperta
+            Vendite aperte da venerdì 11 dicembre alle 14:00
           </button>
         )}
         <p className="footnote">Questa piattaforma non raccoglie pagamenti: non inserire qui dati di carta o codici QR.</p>

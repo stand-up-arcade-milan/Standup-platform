@@ -1,8 +1,9 @@
+import { readableLabel } from '../services/display-labels'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect, useCallback } from 'react'
 import { KpiCard, FilterBar, ChartContainer } from '../components'
 import { RequireRole } from '../components/RequireRole'
-import { fetchEdizioneIniziale, fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems } from '../services/dashboard'
+import { fetchEdizioneIniziale, fetchEdizioni, fetchKpi, fetchAffluenza, fetchKpiItems, totaliEdizione } from '../services/dashboard'
 import type { KpiData, KpiObservation, ChartData } from '../types/dashboard'
 import {
   FaUsers,
@@ -44,7 +45,9 @@ function formatKpi(observation: KpiObservation | null): string {
   if (!observation) return '—'
   const value = observation.valore.toLocaleString('it-IT', { maximumFractionDigits: 2 })
   if (!observation.unita) return value
-  const unita = unitaLeggibili[observation.unita] ?? observation.unita
+  const singular: Record<string, string> = { persone: 'persona', ingressi: 'ingresso', biglietti: 'biglietto', contatti: 'contatto', scansioni: 'scansione' }
+  const unita = (observation.valore === 1 ? singular[observation.unita] : undefined)
+    ?? unitaLeggibili[observation.unita] ?? observation.unita
   return unita === '%' || unita === '€' ? `${value}${unita}` : `${value} ${unita}`
 }
 
@@ -268,6 +271,9 @@ const etichetteKpi: Record<string, string> = {
   stand_venduti_pct: 'Stand venduti',
   mq_venduti_pct: 'm² venduti',
   sconto_medio_pct: 'Sconto medio',
+  visite_stand: 'Scansioni agli stand',
+  contatti_stand: 'Contatti agli stand',
+  contatti_per_100_visite: 'Contatti per 100 scansioni',
   mql: 'Contatti raccolti (MQL)',
   contatti: 'Contatti raccolti',
   contatti_per_100_scansioni: 'Contatti per 100 scansioni',
@@ -278,7 +284,7 @@ const etichetteKpi: Record<string, string> = {
 }
 
 function etichettaKpi(codice: string): string {
-  return etichetteKpi[codice] ?? codice.replaceAll('_', ' ')
+  return etichetteKpi[codice] ?? readableLabel(codice)
 }
 
 function formatValore(item: KpiObservation): string {
@@ -288,24 +294,11 @@ function formatValore(item: KpiObservation): string {
   return value
 }
 
-function qualityTag(item: KpiObservation): string {
-  if (item.simulato) return 'SIMULATO'
-  if (item.stimato) return 'STIMATO'
-  return item.qualita.replaceAll('_', ' ')
-}
-
-/** Un codice può avere più osservazioni (giornate/aree): vale l'ultima, contate le altre. */
-function latestByCode(items: KpiObservation[]): Map<string, KpiObservation[]> {
-  const grouped = new Map<string, KpiObservation[]>()
-  for (const item of items) {
-    const list = grouped.get(item.codice) ?? []
-    list.push(item)
-    grouped.set(item.codice, list)
-  }
-  for (const list of grouped.values()) {
-    list.sort((a, b) => String(a.periodoAl ?? a.periodoDal ?? '').localeCompare(String(b.periodoAl ?? b.periodoDal ?? '')))
-  }
-  return grouped
+function qualityTag(item?: KpiObservation): string {
+  if (!item) return '-'
+  if (item.simulato) return 'Simulato'
+  if (item.stimato) return 'Stimato'
+  return readableLabel(item.qualita)
 }
 
 /** Stesso indicatore affiancato tra le edizioni: assenza = vuoto, mai zero. */
@@ -328,7 +321,8 @@ function ConfrontoEdizioni({ edizioni, edizioneCorrente }: { edizioni: number[];
     return () => { cancelled = true }
   }, [edizioni])
 
-  const codes = Array.from(new Set(Object.values(batches).flatMap((items) => items.map((item) => item.codice)))).sort()
+  const totalsByYear = new Map(edizioni.map((anno) => [anno, totaliEdizione(batches[anno] ?? [])]))
+  const codes = Array.from(new Set(Array.from(totalsByYear.values()).flatMap((totals) => Array.from(totals.keys())))).sort()
   return (
     <section className="panel">
       <div className="panel-heading">
@@ -351,12 +345,10 @@ function ConfrontoEdizioni({ edizioni, edizioneCorrente }: { edizioni: number[];
                   <tr key={code}>
                     <td>{etichettaKpi(code)}</td>
                     {edizioni.map((anno) => {
-                      const grouped = latestByCode(batches[anno] ?? [])
-                      const list = grouped.get(code)
-                      const item = list?.[list.length - 1]
+                      const item = totalsByYear.get(anno)?.get(code)
                       return <td key={anno}>{item ? formatValore(item) : <span className="muted">Non disponibile</span>}</td>
                     })}
-                    <td><span className="quality-tag">{(() => { const grouped = latestByCode(batches[edizioneCorrente] ?? []); const item = grouped.get(code)?.at(-1); return item ? qualityTag(item) : '—' })()}</span></td>
+                    <td><span className="quality-tag">{qualityTag(totalsByYear.get(edizioneCorrente)?.get(code))}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -399,8 +391,13 @@ function QualitaDati({ edizione }: { edizione: number }) {
               {segnalate.map((item, index) => (
                 <article className="kpi-row" key={`${item.codice}-${index}`}>
                   <div>
-                    <strong>{etichettaKpi(item.codice)}</strong>
-                    <small>{item.nota ?? item.formulaVersione ?? item.qualita}{item.flagQualita?.length ? ` · ${item.flagQualita.join(', ')}` : ''}</small>
+                    <strong>{etichettaKpi(item.codice)}{item.codice === 'saturazione_pct'
+                      ? ` · ${item.dimensioni?.padiglione ? `Padiglione ${item.dimensioni.padiglione}` : item.dimensioni?.area ?? 'Edizione'}`
+                      : ''}</strong>
+                    {item.codice === 'saturazione_pct' && item.valore > 100 && (
+                      <small>Stima oltre la capienza · verificare ingressi, uscite e capienza configurata</small>
+                    )}
+                    <small>{item.nota ?? item.formulaVersione ?? item.qualita}{item.flagQualita?.length ? ` · ${item.flagQualita.map(readableLabel).join(', ')}` : ''}</small>
                   </div>
                   <span className="kpi-value">{formatValore(item)}</span>
                   <span className="quality-tag">{qualityTag(item)}</span>

@@ -115,8 +115,6 @@ function Shell() {
           {MENU_PUBBLICO.map((gruppo) => (
             <Tendina key={gruppo.etichetta} etichetta={gruppo.etichetta} voci={gruppo.voci} />
           ))}
-          {/* La mappa resta diretta: in fiera si apre di continuo, e un clic in piu si sente. */}
-          <Link to="/mappa" activeProps={{ className: 'active' }}>Mappa</Link>
           {visible.map((item) => (
             <Link key={item.to} to={item.to} activeProps={{ className: 'active' }}>
               {item.label}

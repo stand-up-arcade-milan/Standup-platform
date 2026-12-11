@@ -135,7 +135,7 @@ public class PlatformApiController {
     }
 
     private Map<String, Object> actorClaims(HttpServletRequest request) {
-        String authorization = request.getHeader("Authorization");
+        String authorization = ApiTokens.authorizationHeader(request);
         if (authorization == null || authorization.isBlank()
                 || !authorization.toLowerCase(java.util.Locale.ROOT).startsWith("bearer ")) return Map.of();
         return tokens.authenticate(request, "ESPOSITORE", "COMMERCIALE", "STAFF", "AMMINISTRATORE", "DIREZIONE", "DEVICE", "BAD");
@@ -334,6 +334,10 @@ public class PlatformApiController {
     private Object espositori(HttpServletRequest r) {
         int year = edition(r), limit = limit(r), offset = cursor(r);
         String q = r.getParameter("q");
+        String[] categoryValues = r.getParameterValues("categorie");
+        String[] categories = categoryValues == null ? new String[0] : java.util.Arrays.stream(categoryValues)
+                .flatMap(value -> java.util.Arrays.stream(value.split(",", -1)))
+                .toArray(String[]::new);
         List<Map<String, Object>> rows = db.queryForList("""
                 SELECT p.id_espositore AS id, p.nome_pubblico, p.descrizione, p.logo_url, p.sito_web, p.in_evidenza,
                        COALESCE(jsonb_agg(DISTINCT jsonb_build_object('codice',c.codice,'nome',c.nome)) FILTER (WHERE c.codice IS NOT NULL),'[]'::jsonb) AS categorie,
@@ -346,7 +350,7 @@ public class PlatformApiController {
                   AND (cardinality(?::text[]) = 0 OR EXISTS (SELECT 1 FROM arcade.espositore_categoria ecat WHERE ecat.id_espositore=p.id_espositore AND ecat.codice_categoria=ANY(?::text[])))
                 GROUP BY p.id_espositore,p.nome_pubblico,p.descrizione,p.logo_url,p.sito_web,p.in_evidenza,a.codice_stand,ps.codice_stand
                 ORDER BY p.nome_pubblico LIMIT ? OFFSET ?
-                """, year, year, q, q, r.getParameterValues("categorie")==null?new String[0]:r.getParameterValues("categorie"), r.getParameterValues("categorie")==null?new String[0]:r.getParameterValues("categorie"), limit + 1, offset);
+                """, year, year, q, q, categories, categories, limit + 1, offset);
         return page(rows, limit, offset);
     }
 
@@ -554,7 +558,7 @@ public class PlatformApiController {
     private Object pratiche(HttpServletRequest r) {
         int year=edition(r), limit=limit(r),offset=cursor(r);
         String exhibitor=null;
-        if(r.getHeader("Authorization")!=null) {
+        if(ApiTokens.authorizationHeader(r)!=null) {
             Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","AMMINISTRATORE","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))) exhibitor=String.valueOf(claims.get("idEspositore"));
         }
@@ -566,7 +570,7 @@ public class PlatformApiController {
         UUID id=UUID.randomUUID();
         int year=number(b,"edizione");
         String exhibitor=text(b,"idEspositore"), booth=text(b,"codiceStand");
-        if(r.getHeader("Authorization")!=null) {
+        if(ApiTokens.authorizationHeader(r)!=null) {
             Map<String,Object> claims=tokens.authenticate(r,"COMMERCIALE","AMMINISTRATORE","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))&&!exhibitor.equals(claims.get("idEspositore"))) throw new ApiFailure(403,"ESPOSITORE_DIVERSO","Un espositore può aprire pratiche solo per la propria organizzazione.");
         }
@@ -853,7 +857,7 @@ public class PlatformApiController {
             boolean wasDuplicate=Boolean.TRUE.equals(prior.get("duplicata"));
             return ResponseEntity.ok(map("eventId",event,"accettata",!wasDuplicate,"duplicata",wasDuplicate,"conteggioStand",previousTotal,"leadAcquisito",prior.get("id_contatto")!=null,"messaggio","Scansione già registrata."));
         }
-        if(r.getHeader("Authorization")!=null) {
+        if(ApiTokens.authorizationHeader(r)!=null) {
             Map<String,Object> claims=tokens.authenticate(r,"DEVICE","STAFF","ESPOSITORE");
             if("ESPOSITORE".equals(claims.get("role"))&&db.queryForObject("SELECT count(*) FROM arcade.assegnazione_stand WHERE anno=? AND codice_stand=? AND id_espositore=?",Integer.class,number(b,"edizione"),booth,claims.get("idEspositore"))==0) throw new ApiFailure(403,"STAND_NON_AUTORIZZATO","L'espositore non è autorizzato a scansionare questo stand.");
         }

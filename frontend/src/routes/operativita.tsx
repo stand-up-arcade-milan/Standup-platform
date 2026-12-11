@@ -1,3 +1,4 @@
+import { readableLabel } from '../services/display-labels'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import { api, formatDate } from '../services/api'
@@ -49,7 +50,7 @@ function mansioneLabel(mansione: string): string {
     SICUREZZA: 'Sicurezza',
     TECNICO: 'Tecnico',
   }
-  return known[mansione] ?? mansione.replaceAll('_', ' ')
+  return known[mansione] ?? readableLabel(mansione)
 }
 
 function fasciaOraria(turno: Turno): string {
@@ -63,7 +64,7 @@ function label(codice: string): string {
     picco_presenza: 'Picco di presenza',
     saturazione_pct: 'Saturazione',
   }
-  return known[codice] ?? codice.replaceAll('_', ' ')
+  return known[codice] ?? readableLabel(codice)
 }
 
 function formatValue(item: KpiItem): string {
@@ -206,7 +207,7 @@ function OperationsPage() {
                           <td>{dimensioneRilevante(item)}</td>
                           <td>{item.periodoDal ? `${formatDate(item.periodoDal)}${item.periodoAl ? ` – ${formatDate(item.periodoAl)}` : ''}` : '—'}</td>
                           <td>{formatValue(item)} <small>{item.unita !== '%' ? item.unita : ''}</small></td>
-                          <td><span className="quality-tag">{item.simulato ? 'SIMULATO' : item.stimato ? 'STIMATO' : item.qualita.replaceAll('_', ' ')}</span></td>
+                          <td><span className="quality-tag">{item.simulato ? 'Simulato' : item.stimato ? 'Stimato' : readableLabel(item.qualita)}</span></td>
                         </tr>
                       ))}
                     </tbody>

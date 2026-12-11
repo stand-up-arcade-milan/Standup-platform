@@ -1,3 +1,4 @@
+import { DIMENSION_LABELS, readableLabel, sourceLabel } from '../services/display-labels'
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, query } from '../services/api'
@@ -43,9 +44,13 @@ const LABELS: Record<string, string> = Object.fromEntries(DEFINITIONS.map((item)
 
 function formatValue(item: Kpi) {
   const number = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 2 }).format(item.valore)
-  if (item.unita === '%' || item.codice.endsWith('_pct')) return `${number}%`
-  if (item.unita === 'EUR' || item.unita === '€') return `€ ${number}`
-  return item.unita ? `${number} ${item.unita}` : number
+  if (item.unita === '%' || item.unita === 'percentuale' || item.codice.endsWith('_pct')) return `${number}%`
+  if (['EUR', '€', 'euro'].includes(item.unita ?? '')) return `€ ${number}`
+  if (item.unita === 'euro_per_mq') return `${number} €/m²`
+  if (item.unita === 'persone_per_mq') return `${number} persone/m²`
+  const singular: Record<string, string> = { biglietti: 'biglietto', contatti: 'contatto', ingressi: 'ingresso', persone: 'persona', scansioni: 'scansione' }
+  const unit = item.valore === 1 ? singular[item.unita ?? ''] ?? item.unita : item.unita
+  return unit ? `${number} ${unit}` : number
 }
 
 function ReportPage() {
@@ -94,7 +99,7 @@ function ReportPage() {
 
   function reset() { setDay(''); setArea(''); setSource('') }
   function exportCsv() {
-    const rows = [['KPI', 'Codice', 'Valore', 'Unita', 'Edizione', 'Periodo dal', 'Periodo al', 'Area', 'Fonte', 'Qualita', 'Formula', 'Calcolato il', 'Flag', 'Nota']]
+    const rows = [['KPI', 'Codice', 'Valore', 'Unità', 'Edizione', 'Periodo dal', 'Periodo al', 'Area', 'Fonte', 'Qualità', 'Formula', 'Calcolato il', 'Flag', 'Nota']]
     for (const item of items) rows.push([LABELS[item.codice] ?? item.codice, item.codice, String(item.valore), item.unita ?? '', String(item.edizione), item.periodoDal ?? '', item.periodoAl ?? '', item.dimensioni?.padiglione ?? item.dimensioni?.area ?? '', (item.fonte ?? []).join('|'), item.qualita ?? '', item.formulaVersione ?? '', item.calcolatoIl ?? '', (item.flagQualita ?? []).join('|'), item.nota ?? ''])
     const csv = rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(';')).join('\r\n')
     const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' })
@@ -108,18 +113,18 @@ function ReportPage() {
         <label>Edizione<select value={edition} onChange={(e) => { setEdition(e.target.value); setAvailableSources([]); setSource('') }}>{editions.map((item) => <option key={item.anno} value={item.anno}>{item.anno}</option>)}</select></label>
         <label>Giornata<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
         <label>Area / padiglione<select value={area} onChange={(e) => setArea(e.target.value)}><option value="">Tutte le aree</option>{pavilions.map((item) => <option key={item.codice} value={item.codice}>{item.nome ?? item.codice}</option>)}</select></label>
-        <label>Fonte KPI<select value={source} onChange={(e) => setSource(e.target.value)}><option value="">Tutte le fonti</option>{availableSources.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        <label>Fonte dei dati<select value={source} onChange={(e) => setSource(e.target.value)}><option value="">Tutte le fonti</option>{availableSources.map((item) => <option key={item} value={item}>{sourceLabel(item)}</option>)}</select></label>
       </div>
       <div className="report-filter-actions"><button className="button button--dark" type="button" onClick={reset}>Azzera filtri</button><span className="form-note">I filtri vengono applicati dal server alle osservazioni KPI.</span></div>
     </section>
     {error && <p className="alert alert--error" role="alert">{error}</p>}
-    <div className="report-summary"><strong>{items.length}</strong><span>osservazioni KPI</span><span>{loading ? 'Caricamento…' : loadedAt ? `Consultato ${new Date(loadedAt).toLocaleString('it-IT')}` : 'In attesa dei dati'}</span></div>
-    {loading ? <div className="panel quiet-state">Caricamento report…</div> : !items.length ? <div className="panel quiet-state">Nessuna osservazione per i filtri selezionati. Un dato assente resta vuoto, non viene trasformato in zero.</div> : <div className="report-results">{grouped.map(([code, rows]) => <section className="panel report-kpi" key={code}><div className="report-kpi-heading"><div><p className="eyebrow">{code}</p><h3>{LABELS[code] ?? code.replaceAll('_', ' ')}</h3></div><strong>{rows.length === 1 ? formatValue(rows[0]) : `${rows.length} osservazioni`}</strong></div>
-      <div className="report-observations">{rows.map((item, index) => <article key={`${item.codice}-${item.periodoDal ?? ''}-${index}`}><div><strong>{formatValue(item)}</strong><span>{item.periodoDal ? new Date(item.periodoDal).toLocaleString('it-IT') : 'Periodo non specificato'}{item.periodoAl ? ` – ${new Date(item.periodoAl).toLocaleString('it-IT')}` : ''}</span></div><div className="report-meta"><span>Fonte: {(item.fonte ?? []).join(', ') || 'Non dichiarata'}</span><span>Qualità: {item.qualita ?? 'Non dichiarata'}{item.stimato ? ' · STIMATO' : ''}{item.simulato ? ' · SIMULATO' : ''}</span><span>Formula: {item.formulaVersione ?? '—'}</span>{item.dimensioni && <span>Dimensioni: {Object.entries(item.dimensioni).map(([k, v]) => `${k}: ${v}`).join(' · ')}</span>}{item.flagQualita?.length ? <span>Flag: {item.flagQualita.join(', ')}</span> : null}{item.nota && <span>Nota: {item.nota}</span>}</div></article>)}</div></section>)}</div>}
+    <div className="report-summary"><strong>{items.length}</strong><span>osservazioni KPI</span><span>{loading ? 'Caricamento…' : loadedAt ? `Dati letti il ${new Date(loadedAt).toLocaleString('it-IT')}` : 'In attesa dei dati'}</span></div>
+    {loading ? <div className="panel quiet-state">Caricamento report…</div> : !items.length ? <div className="panel quiet-state">Nessuna osservazione per i filtri selezionati. Un dato assente resta vuoto, non viene trasformato in zero.</div> : <div className="report-results">{grouped.map(([code, rows]) => <section className="panel report-kpi" key={code}><div className="report-kpi-heading"><div><h3>{LABELS[code] ?? readableLabel(code)}</h3></div><strong>{rows.length === 1 ? formatValue(rows[0]) : `${rows.length} osservazioni`}</strong></div>
+      <div className="report-observations">{rows.map((item, index) => <article key={`${item.codice}-${item.periodoDal ?? ''}-${index}`}><div><strong>{formatValue(item)}</strong><span>{item.periodoDal ? new Date(item.periodoDal).toLocaleString('it-IT') : 'Periodo non specificato'}{item.periodoAl ? ` – ${new Date(item.periodoAl).toLocaleString('it-IT')}` : ''}</span></div><div className="report-meta"><span>Fonte: {(item.fonte ?? []).map(sourceLabel).join(', ') || 'Non dichiarata'}</span><span>Qualità: {item.qualita ? readableLabel(item.qualita) : 'Non dichiarata'}{item.stimato ? ' · STIMATO' : ''}{item.simulato ? ' · SIMULATO' : ''}</span><span>Formula: {item.formulaVersione ?? '—'}</span>{item.dimensioni && Object.keys(item.dimensioni).length > 0 && <span>Ambito: {Object.entries(item.dimensioni).map(([k, v]) => `${DIMENSION_LABELS[k] ?? readableLabel(k)}: ${v}`).join(' · ')}</span>}{item.flagQualita?.length ? <span>Segnalazioni: {item.flagQualita.map(readableLabel).join(', ')}</span> : null}{item.nota && <span>Nota: {item.nota}</span>}</div></article>)}</div></section>)}</div>}
     <section className="panel report-definitions"><div className="panel-heading"><div><p className="eyebrow">DIZIONARIO KPI</p><h3>Definizioni e responsabilità di calcolo</h3></div></div><p className="form-note">Le definizioni sono riferimenti funzionali. Per il dato operativo fanno fede la versione della formula e i metadati dell’osservazione ricevuta.</p>
-      <div className="definition-list">{DEFINITIONS.map((item) => <article key={item.code}><div><strong>{item.name}</strong><small>{item.code}</small></div><p>{item.meaning}<br /><strong>Formula:</strong> {item.formula}</p><span>{item.reference}</span></article>)}</div>
+      <div className="definition-list">{DEFINITIONS.map((item) => <article key={item.code}><div><strong>{item.name}</strong></div><p>{item.meaning}<br /><strong>Formula:</strong> {item.formula}</p><span>{item.reference}</span></article>)}</div>
       <p className="form-note">Regole di lettura: null significa dato non disponibile, non zero. Le letture rifiutate non sono ingressi. I confronti tra edizioni richiedono copertura e definizioni compatibili. I report aggregati non espongono email, QR o identificativi individuali.</p>
-      <p className="form-note">Il picco è il massimo degli ingressi in un’ora, come nel foglio KPI_Confronto approvato; le persone presenti nello stesso momento si leggono nella saturazione dei padiglioni. Il filtro “Fonte KPI” indica da dove arriva la misura, non il canale di vendita dei biglietti.</p>
+      <p className="form-note">Il picco è il massimo degli ingressi in un’ora, come nel foglio KPI_Confronto approvato; la saturazione dei padiglioni resta una stima legata alla capienza. Il filtro “Fonte KPI” indica da dove arriva la misura, non il canale di vendita dei biglietti.</p>
     </section>
   </section>
 }
