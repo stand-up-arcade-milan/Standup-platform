@@ -1,3 +1,4 @@
+import { readableLabel } from '../services/display-labels'
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -163,7 +164,7 @@ function ExhibitorPage() {
     </div>
 
     <div className="exhibitor-summary">
-      <article className="summary-card summary-card--contract"><span>STATO CONTRATTO</span><strong>{contract?.stato?.replaceAll('_', ' ') ?? 'Non disponibile'}</strong><small>{contract ? `Totale ${formatEuro(contract.totaleEur)}` : messages.contract ?? 'Nessun contratto disponibile per questa edizione.'}</small></article>
+      <article className="summary-card summary-card--contract"><span>STATO CONTRATTO</span><strong>{contract?.stato ? readableLabel(contract.stato) : 'Non disponibile'}</strong><small>{contract ? `Totale ${formatEuro(contract.totaleEur)}` : messages.contract ?? 'Nessun contratto disponibile per questa edizione.'}</small></article>
       <article className="summary-card"><span>ACCONTI REGISTRATI</span><strong>{formatEuro(contract?.accontiEur ?? null)}</strong><small>{contract?.acconti?.length ?? 0} pagamenti con importo registrato</small></article>
       <article className="summary-card"><span>RESIDUO CONTRATTO</span><strong>{formatEuro(balance)}</strong><small>Calcolato dai pagamenti registrati nell’API</small></article>
       <article className="summary-card"><span>CONTATTI MOSTRATI</span><strong>{contacts.length}</strong><small>{messages.contacts ?? 'Email visibile solo con consenso alla condivisione'}</small></article>
@@ -172,7 +173,7 @@ function ExhibitorPage() {
     <div className="content-grid content-grid--bottom">
       <section className="panel">
         <div className="panel-heading"><div><p className="eyebrow">ANDAMENTO</p><h3>Indicatori condivisi</h3></div></div>
-        {messages.kpis ? <p className="quiet-state">{messages.kpis}</p> : kpis.length === 0 ? <p className="quiet-state">Gli indicatori non sono ancora disponibili per questa edizione.</p> : <div className="kpi-list">{kpis.map((item) => <article key={item.codice} className="kpi-row"><div><strong>{item.codice.replaceAll('_', ' ')}</strong><small>{item.nota ?? item.qualita}</small></div><span className="kpi-value">{new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(item.valore)} <small>{item.unita}</small></span><span className="quality-tag">{item.simulato ? 'SIMULATO' : item.stimato ? 'STIMATO' : item.qualita}</span></article>)}</div>}
+        {messages.kpis ? <p className="quiet-state">{messages.kpis}</p> : kpis.length === 0 ? <p className="quiet-state">Gli indicatori non sono ancora disponibili per questa edizione.</p> : <div className="kpi-list">{kpis.map((item) => <article key={item.codice} className="kpi-row"><div><strong>{readableLabel(item.codice)}</strong><small>{item.nota ?? readableLabel(item.qualita)}</small></div><span className="kpi-value">{new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(item.valore)} <small>{item.unita}</small></span><span className="quality-tag">{item.simulato ? 'Simulato' : item.stimato ? 'Stimato' : readableLabel(item.qualita)}</span></article>)}</div>}
         {premium ? <WeightSummary edition={edition} /> : <div className="premium-callout"><span>PREMIUM</span><p>La stima presenze basata sulle rilevazioni di peso è disponibile solo con il pacchetto PREMIUM.</p></div>}
       </section>
 

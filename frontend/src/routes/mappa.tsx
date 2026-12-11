@@ -1,3 +1,4 @@
+import { readableLabel, sourceLabel } from '../services/display-labels'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../services/api'
@@ -103,7 +104,7 @@ function MappaPage() {
       const intensity = densityValue == null ? 0 : Math.min(1, densityValue / heatMax)
       return <section className="panel pavilion-card" key={code}>
         <div className="pavilion-heading"><div><p className="eyebrow">PLANIMETRIA</p><h3>{area.padiglione.nome ?? `Padiglione ${code}`}</h3></div><span className="count-pill">{visibleStands.length} stand</span></div>
-        {heat && <div className="pavilion-heat"><span>Scansioni per m² (stand con dati)</span><strong>{densityValue == null ? 'Dato non disponibile' : densityValue.toLocaleString('it-IT', { maximumFractionDigits: 2 })}</strong><div className="heat-track"><i style={{ width: `${intensity * 100}%` }} /></div>{observation && <small>{`Fonte: ${observation.fonti.join(', ') || 'non dichiarata'} · aggiornato: ${observation.aggiornatoIl ? new Date(observation.aggiornatoIl).toLocaleString('it-IT') : 'non dichiarato'} · ${observation.standConDati} stand con misurazioni${observation.flagQualita.length ? ` · flag: ${observation.flagQualita.join(', ')}` : ''}`}. Non è un dato live.</small>}</div>}
+        {heat && <div className="pavilion-heat"><span>Scansioni per m² (stand con dati)</span><strong>{densityValue == null ? 'Dato non disponibile' : densityValue.toLocaleString('it-IT', { maximumFractionDigits: 2 })}</strong><div className="heat-track"><i style={{ width: `${intensity * 100}%` }} /></div>{observation && <small>{`Fonte: ${observation.fonti.map(sourceLabel).join(', ') || 'non dichiarata'} · aggiornato: ${observation.aggiornatoIl ? new Date(observation.aggiornatoIl).toLocaleString('it-IT') : 'non dichiarato'} · ${observation.standConDati} stand con misurazioni${observation.flagQualita.length ? ` · segnalazioni: ${observation.flagQualita.map(readableLabel).join(', ')}` : ''}`}. Dato dell’ultimo aggiornamento.</small>}</div>}
         <div className="stand-grid">{visibleStands.map((stand) => {
           const isSelected = selectedExhibitor?.codiceStand === stand.codice
           const className = stand.stato === 'ASSEGNATO' ? 'assigned' : stand.stato === 'LIBERO' ? 'free' : 'unavailable'

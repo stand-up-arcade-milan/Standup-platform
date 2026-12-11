@@ -1,3 +1,4 @@
+import { readableLabel } from '../services/display-labels'
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -202,6 +203,6 @@ function CommercialPage() {
 }
 
 function Metric({ label, value, accent = '' }: { label: string; value: number | string; accent?: string }) { return <article className={`metric-card ${accent ? `metric-card--${accent}` : ''}`}><span>{label}</span><strong>{value}</strong></article> }
-function StateBadge({ value }: { value: string }) { return <span className={`state-badge state-badge--${value.toLowerCase()}`}>{value.replaceAll('_', ' ')}</span> }
+function StateBadge({ value }: { value: string }) { return <span className={`state-badge state-badge--${value.toLowerCase()}`}>{readableLabel(value)}</span> }
 function Loading() { return <p className="quiet-state" role="status">Caricamento…</p> }
 function Empty({ text }: { text: string }) { return <p className="quiet-state">{text}</p> }

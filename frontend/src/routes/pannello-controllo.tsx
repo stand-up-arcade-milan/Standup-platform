@@ -1,3 +1,4 @@
+import { readableLabel } from '../services/display-labels'
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect, useCallback } from 'react'
 import { KpiCard, FilterBar, ChartContainer } from '../components'
@@ -44,7 +45,9 @@ function formatKpi(observation: KpiObservation | null): string {
   if (!observation) return '—'
   const value = observation.valore.toLocaleString('it-IT', { maximumFractionDigits: 2 })
   if (!observation.unita) return value
-  const unita = unitaLeggibili[observation.unita] ?? observation.unita
+  const singular: Record<string, string> = { persone: 'persona', ingressi: 'ingresso', biglietti: 'biglietto', contatti: 'contatto', scansioni: 'scansione' }
+  const unita = (observation.valore === 1 ? singular[observation.unita] : undefined)
+    ?? unitaLeggibili[observation.unita] ?? observation.unita
   return unita === '%' || unita === '€' ? `${value}${unita}` : `${value} ${unita}`
 }
 
@@ -268,6 +271,9 @@ const etichetteKpi: Record<string, string> = {
   stand_venduti_pct: 'Stand venduti',
   mq_venduti_pct: 'm² venduti',
   sconto_medio_pct: 'Sconto medio',
+  visite_stand: 'Scansioni agli stand',
+  contatti_stand: 'Contatti agli stand',
+  contatti_per_100_visite: 'Contatti per 100 scansioni',
   mql: 'Contatti raccolti (MQL)',
   contatti: 'Contatti raccolti',
   contatti_per_100_scansioni: 'Contatti per 100 scansioni',
@@ -278,7 +284,7 @@ const etichetteKpi: Record<string, string> = {
 }
 
 function etichettaKpi(codice: string): string {
-  return etichetteKpi[codice] ?? codice.replaceAll('_', ' ')
+  return etichetteKpi[codice] ?? readableLabel(codice)
 }
 
 function formatValore(item: KpiObservation): string {
@@ -290,9 +296,9 @@ function formatValore(item: KpiObservation): string {
 
 function qualityTag(item?: KpiObservation): string {
   if (!item) return '-'
-  if (item.simulato) return 'SIMULATO'
-  if (item.stimato) return 'STIMATO'
-  return item.qualita.replaceAll('_', ' ')
+  if (item.simulato) return 'Simulato'
+  if (item.stimato) return 'Stimato'
+  return readableLabel(item.qualita)
 }
 
 /** Stesso indicatore affiancato tra le edizioni: assenza = vuoto, mai zero. */
@@ -391,7 +397,7 @@ function QualitaDati({ edizione }: { edizione: number }) {
                     {item.codice === 'saturazione_pct' && item.valore > 100 && (
                       <small>Stima oltre la capienza · verificare ingressi, uscite e capienza configurata</small>
                     )}
-                    <small>{item.nota ?? item.formulaVersione ?? item.qualita}{item.flagQualita?.length ? ` · ${item.flagQualita.join(', ')}` : ''}</small>
+                    <small>{item.nota ?? item.formulaVersione ?? item.qualita}{item.flagQualita?.length ? ` · ${item.flagQualita.map(readableLabel).join(', ')}` : ''}</small>
                   </div>
                   <span className="kpi-value">{formatValore(item)}</span>
                   <span className="quality-tag">{qualityTag(item)}</span>
