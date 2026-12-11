@@ -106,7 +106,7 @@ function HomePage() {
           {[
             { identita: 'Convention', nome: 'Associazioni', testo: 'Tornei, dimostrazioni e community che animano i padiglioni per tre giorni.' },
             { identita: 'Cultura', nome: 'Case editrici', testo: 'Anteprime, presentazioni e novità che arrivano prima qui che altrove.' },
-            { identita: 'Fiera', nome: 'Pubblico', testo: 'Chi arriva per provare, scegliere e portarsi a casa qualcosa di nuovo.' },
+            { identita: 'Fiera', nome: 'Pubblico', testo: 'Immergiti tra cabinati, luci al neon e suoni arcade. Riscopri il retrogaming un gettone alla volta.' },
           ].map((colonna) => (
             <figure className="colonna" key={colonna.nome}>
               <p className="colonna__identita">{colonna.identita}</p>
@@ -118,7 +118,7 @@ function HomePage() {
                     ? <><img src="/convention-esport.jpg" alt="" width="480" height="720" loading="lazy" /><b>Tornei eSport</b></>
                     : colonna.identita === 'Cultura'
                       ? <><img src="/frank-miller-affiche.jpg" alt="" width="384" height="576" loading="lazy" /><b>Frank Miller</b></>
-                      : <><img src="/fiera-arcade.jpg" alt="" width="480" height="720" loading="lazy" /><b className="colonna__affiche-retro">Retrogaming</b></>}
+                      : <><img src="/fiera-arcade.jpg" alt="" width="480" height="720" loading="lazy" /><b className="colonna__affiche-retro">Sala giochi</b></>}
                 </div>
               </div>
               <span className="colonna__base" aria-hidden="true" />
