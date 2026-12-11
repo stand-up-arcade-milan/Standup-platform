@@ -143,6 +143,14 @@ function AccessiPage() {
         </>}
       </section>
     </div>
-    <div className="panel exception-panel"><h3>Gestione eccezioni</h3><ul><li><strong>BIGLIETTO_NON_VALIDO</strong> — controlla il QR e indirizza il visitatore all’assistenza.</li><li><strong>GIA_USATO</strong> — non consentire un secondo ingresso; richiedi verifica al responsabile.</li><li><strong>GIORNO_NON_VALIDO</strong> — verifica la data del titolo e le condizioni del biglietto.</li><li><strong>Rete o autenticazione non disponibili</strong> — non considerare il ticket validato; ripeti la richiesta quando il servizio è disponibile.</li></ul></div>
+    <div className="panel exception-panel">
+      <h3>Cosa fare se l’accesso non viene confermato</h3>
+      <ul>
+        <li><strong>Biglietto non valido per l’edizione.</strong> Controlla il codice QR e l’edizione selezionata. Se il problema persiste, indirizza il visitatore all’assistenza.</li>
+        <li><strong>Biglietto già utilizzato.</strong> L’accesso è stato rifiutato. Se il visitatore contesta l’esito, chiedi una verifica al responsabile del varco.</li>
+        <li><strong>Biglietto valido per un’altra giornata.</strong> Controlla la data riportata sul biglietto.</li>
+        <li><strong>Connessione interrotta o sessione scaduta.</strong> Ripristina la connessione o accedi di nuovo, quindi ripeti la verifica. Attendi la conferma prima di far entrare il visitatore.</li>
+      </ul>
+    </div>
   </section>
 }
